@@ -228,64 +228,30 @@ impl eframe::App for App {
  Page::Auction=>{ui.heading(RichText::new("МОНИТОРИНГ АУКЦИОНА").color(Color32::from_rgb(235,228,255)).size(24.0));ui.label("Поиск по русскому названию предмета · история последних покупок на аукционе.");ui.add_space(10.0);panel(ui,|u|{u.label(RichText::new("НАЙТИ ПРЕДМЕТ").color(accent).strong());u.horizontal(|u|{u.add_sized([360.0,30.0],egui::TextEdit::singleline(&mut self.auction_query).hint_text("Например: Кристалл Изнанки"));if u.add_enabled(!self.auction_busy,egui::Button::new(if self.auction_busy{"Ищу…"}else{"⌕ Найти цену"})).clicked(){self.search_auction();}if u.button("⟳ Обновить каталог").clicked(){self.refresh();}});u.label("Источник: STALCRAFT.WIKI · регион RU · история покупок.");});ui.add_space(12.0);if let Some(data)=&self.auction_data{ui.heading(RichText::new(&data.item).color(accent));ui.label(format!("ID: {} · записей в истории: {} · всего: {}",data.id,data.sales.len(),data.total));if !data.sales.is_empty(){let mut vals:Vec<f64>=data.sales.iter().map(|x|x.1).collect();vals.sort_by(|a,b|a.total_cmp(b));let min=vals.first().copied().unwrap_or(0.0);let max=vals.last().copied().unwrap_or(0.0);let median=vals[vals.len()/2];ui.columns(3,|c|{panel(&mut c[0],|u|{u.label("МИНИМУМ");u.heading(format!("{:.0} ₽",min));});panel(&mut c[1],|u|{u.label("МЕДИАНА");u.heading(format!("{:.0} ₽",median));});panel(&mut c[2],|u|{u.label("МАКСИМУМ");u.heading(format!("{:.0} ₽",max));});});ui.add_space(10.0);ui.label(RichText::new("ПОСЛЕДНИЕ ПОКУПКИ").color(accent).strong());egui::ScrollArea::vertical().max_height(380.0).show(ui,|u|{egui::Grid::new("auction_sales").striped(true).show(u,|u|{for h in ["ДАТА","КОЛИЧЕСТВО","ЦЕНА"]{u.label(RichText::new(h).color(accent).strong());}u.end_row();for (amount,price,time) in &data.sales{u.label(time);u.label(amount.to_string());u.label(format!("{:.0} ₽",price));u.end_row();}});});}else{ui.label("История покупок для этого предмета пока не найдена.");}}else{ui.label("Введи название предмета и нажми «Найти цену». Сначала загрузи каталог предметов в разделе «Предметы».");}},
  Page::Calculator=>{ui.heading(RichText::new("КАЛЬКУЛЯТОР ДОБЫЧИ").color(Color32::from_rgb(235,228,255)).size(24.0));ui.label("Раздели общую сумму поровну между участниками.");ui.add_space(12.0);panel(ui,|u|{u.horizontal(|u|{u.label("Общая сумма:");u.add_sized([180.0,28.0],egui::TextEdit::singleline(&mut self.amount));u.label("Участников:");u.add_sized([90.0,28.0],egui::TextEdit::singleline(&mut self.members));if u.button("Рассчитать").clicked(){self.calculate();}});if !self.share.is_empty(){u.add_space(10.0);u.heading(RichText::new(&self.share).color(accent));}u.separator();u.label(RichText::new("ВАСИЛИЙ · ГОЛОСОВОЙ РЕЖИМ").color(accent).strong());if u.button(if self.voice.is_some(){"■ Остановить Василия"}else{"🎙 Запустить голосовой ввод"}).clicked(){self.toggle_voice();}u.label("После запуска скажи: «Василий», затем: «раздели пятьсот тысяч на четыре человека».");});},
  Page::Vasily=>{
-  let time=ctx.input(|i|i.time) as f32;
-  let pulse=(time*2.2).sin()*0.5+0.5;
-  ui.heading(RichText::new("ВАСИЛИЙ · СТАЛКЕРСКИЙ ГОЛОСОВОЙ ПОМОЩНИК").size(25.0).strong().color(Color32::from_rgb(235,228,255)));
-  ui.label(RichText::new("Твой напарник по Зоне. Назови его имя и отдай команду — он ответит голосом.").color(Color32::from_rgb(177,168,193)));
+  let time=ctx.input(|i|i.time) as f32; let pulse=(time*2.0).sin()*0.5+0.5; let active=self.voice.is_some();
+  ui.horizontal(|u|{u.vertical(|v|{v.label(RichText::new("STALZONE / VOICE INTERFACE").size(10.0).strong().color(Color32::from_rgb(165,112,255)));v.heading(RichText::new("ВАСИЛИЙ").size(31.0).strong().color(Color32::from_rgb(241,235,255)));v.label(RichText::new("Голосовой напарник сталкера").color(Color32::from_rgb(164,171,192)));});u.with_layout(egui::Layout::right_to_left(egui::Align::Center),|v|{v.label(RichText::new(if active{"● МИКРОФОН АКТИВЕН"}else{"○ ОЖИДАЕТ ЗАПУСКА"}).size(10.0).strong().color(if active{Color32::from_rgb(53,226,160)}else{Color32::from_rgb(255,185,104)}));});});
   ui.add_space(12.0);
-  let (rect,_)=ui.allocate_exact_size(Vec2::new(ui.available_width(),300.0),egui::Sense::hover());
-  let painter=ui.painter_at(rect);
-  painter.rect_filled(rect,egui::CornerRadius::same(20),Color32::from_rgb(29,21,40));
-  painter.rect_stroke(rect,egui::CornerRadius::same(20),egui::Stroke::new(1.0,Color32::from_rgb(83,60,107)),egui::StrokeKind::Inside);
-  let center=egui::pos2(rect.center().x,rect.top()+126.0);
-  for n in 0..3{
-   let radius=57.0+n as f32*17.0+pulse*8.0;
-   let alpha=(95.0-(n as f32*22.0))*pulse;
-   painter.circle_stroke(center,radius,egui::Stroke::new(1.5,Color32::from_rgba_unmultiplied(174,112,255,alpha as u8)));
-  }
-  // Василий — мрачный сталкер в капюшоне с пульсирующими фиолетовыми глазами.
-   let hood=vec![egui::pos2(center.x-47.0,center.y+39.0),egui::pos2(center.x-43.0,center.y-20.0),egui::pos2(center.x-25.0,center.y-48.0),egui::pos2(center.x+4.0,center.y-58.0),egui::pos2(center.x+34.0,center.y-38.0),egui::pos2(center.x+48.0,center.y+8.0),egui::pos2(center.x+43.0,center.y+43.0),egui::pos2(center.x-43.0,center.y+43.0)];
-   painter.add(egui::Shape::convex_polygon(hood,Color32::from_rgb(13,15,25),egui::Stroke::new(2.0,Color32::from_rgb(105,72,145))));
-   let face=vec![egui::pos2(center.x-29.0,center.y-20.0),egui::pos2(center.x-16.0,center.y-37.0),egui::pos2(center.x+15.0,center.y-35.0),egui::pos2(center.x+31.0,center.y-14.0),egui::pos2(center.x+26.0,center.y+21.0),egui::pos2(center.x,center.y+34.0),egui::pos2(center.x-25.0,center.y+19.0)];
-   painter.add(egui::Shape::convex_polygon(face,Color32::from_rgb(39,39,54),egui::Stroke::new(1.5,Color32::from_rgb(76,75,99))));
-   for side in [-1.0,1.0]{let eye=egui::pos2(center.x+side*14.0,center.y-13.0);painter.circle_filled(eye,11.0,Color32::from_rgba_unmultiplied(171,74,255,(45.0+70.0*pulse) as u8));painter.circle_filled(eye,6.0,Color32::from_rgb(191,104,255));painter.circle_filled(eye,2.0,Color32::WHITE);}
-   painter.line_segment([egui::pos2(center.x-28.0,center.y-25.0),egui::pos2(center.x+28.0,center.y-25.0)],egui::Stroke::new(3.0,Color32::from_rgb(18,19,30)));
-   painter.rect_filled(egui::Rect::from_center_size(egui::pos2(center.x,center.y+17.0),Vec2::new(42.0,23.0)),egui::CornerRadius::same(7),Color32::from_rgb(20,25,36));
-   for side in [-13.0,13.0]{let filter=egui::pos2(center.x+side,center.y+17.0);painter.circle_filled(filter,7.0,Color32::from_rgb(66,76,91));painter.circle_stroke(filter,7.0,egui::Stroke::new(1.5,Color32::from_rgb(113,131,150)));}
-   painter.line_segment([egui::pos2(center.x-8.0,center.y+31.0),egui::pos2(center.x+8.0,center.y+31.0)],egui::Stroke::new(2.0,Color32::from_rgb(66,220,210)));
-   painter.text(egui::pos2(center.x,rect.top()+207.0),egui::Align2::CENTER_CENTER,"ВАСИЛИЙ",egui::FontId::proportional(22.0),Color32::WHITE);
-  let state=if self.voice.is_some(){"● СЛУШАЮ ТЕБЯ"}else{"○ ОЖИДАЮ ЗАПУСКА"};
-  painter.text(egui::pos2(center.x,rect.top()+235.0),egui::Align2::CENTER_CENTER,state,egui::FontId::proportional(11.0),if self.voice.is_some(){Color32::from_rgb(53,226,160)}else{Color32::from_rgb(181,160,205)});
-  let wave_y=rect.bottom()-27.0;
-  for i in 0..49{
-   let x=rect.center().x-147.0+i as f32*6.1;
-   let envelope=if self.voice.is_some(){1.0}else{0.25};
-   let h=5.0+(time*5.0+i as f32*0.42).sin().abs()*20.0*envelope;
-   painter.line_segment([egui::pos2(x,wave_y-h),egui::pos2(x,wave_y+h)],egui::Stroke::new(2.0,if self.voice.is_some(){Color32::from_rgb(66,220,210)}else{Color32::from_rgb(111,83,144)}));
-  }
-  ui.add_space(14.0);
-  ui.horizontal(|ui|{
-   ui.vertical(|ui|{
-    ui.label(RichText::new("СТАТУС").size(10.0).strong().color(Color32::from_rgb(165,112,255)));
-    ui.label(if self.voice.is_some(){"Василий активен и слушает микрофон"}else{"Василий пока выключен"});
-   });
-   ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
-    if ui.add_sized([210.0,44.0],egui::Button::new(RichText::new(if self.voice.is_some(){"■  Выключить Василия"}else{"🎙  Позвать Василия"}).size(15.0).strong()).fill(if self.voice.is_some(){Color32::from_rgb(105,43,76)}else{Color32::from_rgb(93,55,142)})).clicked(){self.toggle_voice();}
-   });
-  });
-  ui.add_space(16.0);
   ui.columns(2,|cols|{
    panel(&mut cols[0],|u|{
-    u.label(RichText::new("ЧТО МОЖЕТ ВАСИЛИЙ").strong().color(Color32::from_rgb(66,220,210)));
-    u.label("• Разделить добычу между игроками");
-    u.label("• Посчитать долю каждого участника");
-    u.label("• Ответить голосом на команду");
+    let (r,_)=u.allocate_exact_size(Vec2::new(u.available_width(),275.0),egui::Sense::hover());let p=u.painter_at(r);p.rect_filled(r,egui::CornerRadius::same(18),Color32::from_rgb(20,16,31));p.rect_stroke(r,egui::CornerRadius::same(18),egui::Stroke::new(1.0,Color32::from_rgb(89,61,122)),egui::StrokeKind::Inside);let c=egui::pos2(r.center().x,r.top()+112.0);
+    for n in 0..5{p.circle_stroke(c,47.0+n as f32*14.0+pulse*5.0,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(171,93,255,(65.0-n as f32*9.0) as u8)));}
+    let hood=vec![egui::pos2(c.x-48.0,c.y+48.0),egui::pos2(c.x-44.0,c.y-18.0),egui::pos2(c.x-26.0,c.y-49.0),egui::pos2(c.x+3.0,c.y-60.0),egui::pos2(c.x+35.0,c.y-39.0),egui::pos2(c.x+49.0,c.y+9.0),egui::pos2(c.x+43.0,c.y+48.0)];p.add(egui::Shape::convex_polygon(hood,Color32::from_rgb(8,10,18),egui::Stroke::new(2.0,Color32::from_rgb(128,78,180))));
+    let face=vec![egui::pos2(c.x-29.0,c.y-22.0),egui::pos2(c.x-17.0,c.y-39.0),egui::pos2(c.x+17.0,c.y-39.0),egui::pos2(c.x+30.0,c.y-15.0),egui::pos2(c.x+26.0,c.y+24.0),egui::pos2(c.x,c.y+38.0),egui::pos2(c.x-27.0,c.y+23.0)];p.add(egui::Shape::convex_polygon(face,Color32::from_rgb(39,39,55),egui::Stroke::new(1.5,Color32::from_rgb(91,83,115))));
+    for side in [-1.0,1.0]{let e=egui::pos2(c.x+side*14.0,c.y-12.0);p.circle_filled(e,12.0,Color32::from_rgba_unmultiplied(167,72,255,(60.0+75.0*pulse) as u8));p.circle_filled(e,5.5,Color32::from_rgb(218,160,255));p.circle_filled(e,2.0,Color32::WHITE);}
+    p.rect_filled(egui::Rect::from_center_size(egui::pos2(c.x,c.y+21.0),Vec2::new(45.0,26.0)),egui::CornerRadius::same(7),Color32::from_rgb(16,23,34));for side in [-13.0,13.0]{let q=egui::pos2(c.x+side,c.y+21.0);p.circle_filled(q,7.0,Color32::from_rgb(72,88,103));p.circle_stroke(q,7.0,egui::Stroke::new(1.0,Color32::from_rgb(133,155,172)));}p.line_segment([egui::pos2(c.x-8.0,c.y+37.0),egui::pos2(c.x+8.0,c.y+37.0)],egui::Stroke::new(2.0,Color32::from_rgb(66,220,210)));
+    p.text(egui::pos2(c.x,r.top()+202.0),egui::Align2::CENTER_CENTER,"ВАСИЛИЙ",egui::FontId::proportional(21.0),Color32::WHITE);p.text(egui::pos2(c.x,r.top()+228.0),egui::Align2::CENTER_CENTER,if active{"НА СВЯЗИ"}else{"НЕ ПОДКЛЮЧЁН"},egui::FontId::proportional(10.0),if active{Color32::from_rgb(53,226,160)}else{Color32::from_rgb(255,185,104)});
    });
    panel(&mut cols[1],|u|{
-    u.label(RichText::new("ПРИМЕР КОМАНДЫ").strong().color(Color32::from_rgb(165,112,255)));
-    u.label(RichText::new("«Василий, раздели миллион рублей на троих»").italics());
-    u.label("Сначала позови Василия, затем произнеси команду.");
+    u.label(RichText::new("УПРАВЛЕНИЕ ГОЛОСОМ").size(12.0).strong().color(Color32::from_rgb(66,220,210)));u.label(if active{"Василий запущен. Скажи «Василий» и дождись ответа."}else{"Голосовой модуль выключен. Нажми кнопку для проверки микрофона и русского распознавателя."});u.add_space(10.0);
+    if u.add_sized([u.available_width(),46.0],egui::Button::new(RichText::new(if active{"■  ОТКЛЮЧИТЬ ВАСИЛИЯ"}else{"ЗАПУСТИТЬ ВАСИЛИЯ"}).size(14.0).strong()).fill(if active{Color32::from_rgb(112,48,76)}else{Color32::from_rgb(101,58,158)})).clicked(){self.toggle_voice();}
+    u.add_space(12.0);u.label(RichText::new("ПОСЛЕДНИЙ ОТВЕТ СИСТЕМЫ").size(10.0).strong().color(Color32::from_rgb(165,112,255)));
+    egui::Frame::group(u.style()).fill(Color32::from_rgb(17,19,30)).stroke(egui::Stroke::new(1.0,Color32::from_rgb(65,55,83))).corner_radius(10).inner_margin(10.0).show(u,|v|{v.label(RichText::new(&self.status).size(11.5).color(if self.status.contains("недоступен")||self.status.contains("Не удалось"){Color32::from_rgb(255,151,137)}else{Color32::from_rgb(211,211,228)}));});
+    u.add_space(9.0);u.label(RichText::new("ПРИМЕР КОМАНДЫ").size(10.0).strong().color(Color32::from_rgb(255,190,92)));u.label(RichText::new("«Василий, раздели миллион рублей на троих»").italics());
    });
+  });
+  ui.add_space(12.0);ui.columns(2,|cols|{
+   panel(&mut cols[0],|u|{u.label(RichText::new("ЧТО УМЕЕТ ВАСИЛИЙ").strong().color(Color32::from_rgb(66,220,210)));u.label("01  Распознаёт голосовую команду");u.label("02  Делит добычу и считает доли");u.label("03  Произносит результат вслух");});
+   panel(&mut cols[1],|u|{u.label(RichText::new("ВАЖНО: РУССКОЕ РАСПОЗНАВАНИЕ").strong().color(Color32::from_rgb(255,190,92)));u.label("Нужен установленный в Windows движок распознавания ru-RU.");u.label("Параметры → Время и язык → Язык и регион → Русский → Языковые компоненты.");u.label("Если компонента распознавания нет, стандартный движок Windows не поддерживает русский на этом ПК. Василий покажет точную причину.");});
   });
  },
  Page::Settings=>{ui.heading("Настройки");panel(ui,|u|{u.label(RichText::new("STALCRAFT Assistant RU — Reborn").color(accent).strong());u.label("Версия 2.0.0 · Rust · SQLite");u.label(format!("Папка данных: {}",data_dir().display()));u.label("Регион: RU — Россия");u.label("Все пользовательские отметки, цены и загруженный каталог хранятся в локальной SQLite-базе.");});}
