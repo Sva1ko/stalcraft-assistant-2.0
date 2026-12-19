@@ -18,8 +18,14 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
 try {
     Add-Type -AssemblyName System.Speech
-    $culture = [Globalization.CultureInfo]::GetCultureInfo('ru-RU')
-    $engine = New-Object System.Speech.Recognition.SpeechRecognitionEngine($culture)
+    $recognizers = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers()
+    $ru = $recognizers | Where-Object { $_.Culture.Name -eq 'ru-RU' } | Select-Object -First 1
+    if (-not $ru) {
+        [Console]::WriteLine('ERROR:В Windows не найден движок распознавания речи на русском языке (ru-RU). Установи компонент распознавания речи для русского языка в Параметры → Время и язык → Язык и регион → Русский → Языковые компоненты. Если компонента «Распознавание речи» нет в списке, стандартный движок Windows не поддерживает русский на этом ПК.')
+        [Console]::Out.Flush()
+        exit 2
+    }
+    $engine = [System.Speech.Recognition.SpeechRecognitionEngine]::new($ru)
     $engine.SetInputToDefaultAudioDevice()
     $grammar = New-Object System.Speech.Recognition.DictationGrammar
     $engine.LoadGrammar($grammar)
@@ -39,7 +45,7 @@ try {
     [Console]::Out.Flush()
     exit 1
 }
-"#;
+"#
         let mut child = Command::new("powershell.exe")
             .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script])
             .stdin(Stdio::null())
