@@ -75,6 +75,19 @@ impl App {
  fn poll(&mut self){if let Some(rx)=self.rx.take(){match rx.try_recv(){Ok(r)=>{match r{Ok(items)=>{if let Ok(tx)=self.conn.transaction(){let _=tx.execute("DELETE FROM items",[]);for i in &items{let _=tx.execute("INSERT OR REPLACE INTO items(id,name,category,where_to,note) VALUES(?1,?2,?3,?4,?5)",params![i.id,i.name,i.category,i.where_to,i.note]);}let _=tx.commit();}self.items=load_items(&self.conn);self.status=format!("Каталог обновлён: {} предметов.",self.items.len());},Err(e)=>self.status=format!("Не удалось обновить каталог: {e}")}self.busy=false;},Err(mpsc::TryRecvError::Empty)=>{self.rx=Some(rx);},Err(mpsc::TryRecvError::Disconnected)=>{self.busy=false;self.status="Загрузка прервана.".into();}}}}
 }
 
+fn draw_nav_icon(p:&egui::Painter,c:egui::Pos2,page:Page,color:Color32,scale:f32){
+ let st=egui::Stroke::new(2.0*scale,color);
+ let ln=|a:egui::Pos2,b:egui::Pos2|{p.line_segment([a,b],st);};
+ match page{
+  Page::Home=>{ln(c+Vec2::new(-11.0,1.0)*scale,c+Vec2::new(0.0,-10.0)*scale);ln(c+Vec2::new(0.0,-10.0)*scale,c+Vec2::new(11.0,1.0)*scale);p.rect_stroke(egui::Rect::from_center_size(c+Vec2::new(0.0,5.0)*scale,Vec2::new(17.0,14.0)*scale),egui::CornerRadius::same(2),st,egui::StrokeKind::Inside);},
+  Page::Items=>{p.rect_stroke(egui::Rect::from_center_size(c,Vec2::splat(22.0)*scale),egui::CornerRadius::same(3),st,egui::StrokeKind::Inside);for x in [-6.0,0.0,6.0]{ln(c+Vec2::new(x,-10.0)*scale,c+Vec2::new(x,10.0)*scale);}},
+  Page::Map=>{p.circle_stroke(c,10.0*scale,st);p.circle_stroke(c,4.0*scale,st);ln(c+Vec2::new(0.0,-15.0)*scale,c+Vec2::new(0.0,-5.0)*scale);ln(c+Vec2::new(0.0,5.0)*scale,c+Vec2::new(0.0,15.0)*scale);ln(c+Vec2::new(-15.0,0.0)*scale,c+Vec2::new(-5.0,0.0)*scale);ln(c+Vec2::new(5.0,0.0)*scale,c+Vec2::new(15.0,0.0)*scale);},
+  Page::Auction=>{p.circle_stroke(c,11.0*scale,st);p.circle_stroke(c,5.0*scale,st);ln(c+Vec2::new(-7.0,-14.0)*scale,c+Vec2::new(7.0,-14.0)*scale);ln(c+Vec2::new(-7.0,14.0)*scale,c+Vec2::new(7.0,14.0)*scale);},
+  Page::Calculator=>{p.rect_stroke(egui::Rect::from_center_size(c,Vec2::splat(22.0)*scale),egui::CornerRadius::same(3),st,egui::StrokeKind::Inside);for x in [-6.0,0.0,6.0]{for y in [2.0,8.0]{p.circle_filled(c+Vec2::new(x,y)*scale,1.6*scale,color);}}ln(c+Vec2::new(-6.0,-6.0)*scale,c+Vec2::new(6.0,-6.0)*scale);},
+  Page::Vasily=>{p.circle_stroke(c,11.0*scale,st);p.circle_filled(c+Vec2::new(-4.0,0.0)*scale,2.2*scale,color);p.circle_filled(c+Vec2::new(4.0,0.0)*scale,2.2*scale,color);ln(c+Vec2::new(-5.0,6.0)*scale,c+Vec2::new(5.0,6.0)*scale);ln(c+Vec2::new(-15.0,-2.0)*scale,c+Vec2::new(-11.0,-2.0)*scale);ln(c+Vec2::new(11.0,-2.0)*scale,c+Vec2::new(15.0,-2.0)*scale);},
+  Page::Settings=>{p.circle_stroke(c,8.0*scale,st);p.circle_filled(c,3.0*scale,color);for i in 0..8{let a=i as f32*std::f32::consts::TAU/8.0;let v=Vec2::new(a.cos(),a.sin());ln(c+v*10.0*scale,c+v*14.0*scale);}}
+ }
+}
 fn panel(ui:&mut egui::Ui,add:impl FnOnce(&mut egui::Ui)){egui::Frame::group(ui.style()).fill(Color32::from_rgb(31,25,43)).stroke(egui::Stroke::new(1.0,Color32::from_rgb(72,55,94))).corner_radius(16).inner_margin(18.0).show(ui,|u|{u.spacing_mut().item_spacing=Vec2::new(10.0,9.0);add(u)});}
 impl eframe::App for App {
  fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();self.poll_auction();self.poll_voice();ctx.request_repaint_after(std::time::Duration::from_millis(16));let bg=Color32::from_rgb(15,13,22);let accent=Color32::from_rgb(66,220,210);let purple=Color32::from_rgb(165,112,255);let mut style=(*ctx.style()).clone();style.visuals.dark_mode=true;style.visuals.window_fill=bg;style.visuals.panel_fill=Color32::from_rgb(20,17,30);style.visuals.window_stroke=egui::Stroke::new(1.0,Color32::from_rgb(67,51,86));style.visuals.widgets.noninteractive.bg_fill=Color32::from_rgb(25,21,36);style.visuals.widgets.noninteractive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(218,218,235));style.visuals.extreme_bg_color=Color32::from_rgb(10,14,24);style.visuals.faint_bg_color=Color32::from_rgb(27,35,52);style.visuals.selection.bg_fill=Color32::from_rgb(31,103,116);style.visuals.selection.stroke=egui::Stroke::new(1.0,accent);style.visuals.widgets.inactive.bg_fill=Color32::from_rgb(30,39,56);style.visuals.widgets.inactive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(205,218,235));style.visuals.widgets.hovered.bg_fill=Color32::from_rgb(43,74,96);style.visuals.widgets.hovered.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.visuals.widgets.active.bg_fill=Color32::from_rgb(34,116,124);style.visuals.widgets.active.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.spacing.item_spacing=Vec2::new(12.0,11.0);style.spacing.button_padding=Vec2::new(15.0,10.0);style.spacing.interact_size=Vec2::new(40.0,34.0);style.visuals.widgets.hovered.bg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(117,91,157));style.visuals.widgets.active.bg_stroke=egui::Stroke::new(1.0,accent);ctx.set_style(style);
@@ -125,7 +138,7 @@ impl eframe::App for App {
      ui.painter().rect_stroke(rect,egui::CornerRadius::same(12),egui::Stroke::new(1.0+anim,Color32::from_rgba_unmultiplied(base.r(),base.g(),base.b(),(100.0+anim*120.0) as u8)),egui::StrokeKind::Inside);
     }
     let center=rect.center_top()+Vec2::new(0.0,23.0-anim*2.0);
-    ui.painter().text(center,egui::Align2::CENTER_CENTER,ico,egui::FontId::proportional(25.0*scale),if hovered||active{base}else{tint});
+    draw_nav_icon(ui.painter(),center,p,if hovered||active{base}else{tint},scale);
     ui.painter().text(egui::pos2(rect.center().x,rect.bottom()-10.0),egui::Align2::CENTER_CENTER,label,egui::FontId::proportional(10.5),if active{Color32::WHITE}else if hovered{base}else{Color32::from_rgb(150,158,177)});
     if response.clicked(){self.page=p;}
    });
