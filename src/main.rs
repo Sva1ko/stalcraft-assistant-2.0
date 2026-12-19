@@ -151,33 +151,77 @@ impl eframe::App for App {
  });
  egui::TopBottomPanel::bottom("status").frame(egui::Frame::NONE.fill(Color32::from_rgb(18,15,27)).inner_margin(egui::Margin::symmetric(18,9))).show(ctx,|ui|{ui.horizontal(|ui|{ui.colored_label(Color32::from_rgb(53,226,160),"●");ui.label(RichText::new(&self.status).size(11.5).color(Color32::from_rgb(204,199,218)));ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(RichText::new("✦ STALZONE NEON  ·  RU").size(10.5).strong().color(purple));});});});
  egui::CentralPanel::default().frame(egui::Frame::NONE.inner_margin(egui::Margin::symmetric(26,22))).show(ctx,|ui|{match self.page{
- Page::Home=>{ui.heading(RichText::new("ТВОЯ ЗОНА. ТВОИ ПРАВИЛА.").size(29.0).strong().color(Color32::from_rgb(242,236,255)));ui.label(RichText::new("STALCRAFT Assistant RU  /  REBORN EDITION").size(13.0).strong().color(accent));ui.add_space(14.0);
-  let (rect,_)=ui.allocate_exact_size(Vec2::new(ui.available_width(),250.0),egui::Sense::hover());
+ Page::Home=>{
+  ui.horizontal(|u|{
+   u.vertical(|v|{
+    v.label(RichText::new("STALZONE  /  PERSONAL TERMINAL").size(10.0).strong().color(purple));
+    v.add_space(3.0);
+    v.heading(RichText::new("ТВОЯ ЗОНА.\nТВОИ ПРАВИЛА.").size(30.0).strong().color(Color32::from_rgb(242,236,255)));
+    v.label(RichText::new("Персональный помощник сталкера").size(13.0).color(Color32::from_rgb(157,171,190)));
+   });
+   u.with_layout(egui::Layout::right_to_left(egui::Align::Min),|v|{
+    v.label(RichText::new("●  RU / ONLINE").size(11.0).strong().color(Color32::from_rgb(53,226,160)));
+    v.label(RichText::new("REBORИ  •  v2.1").size(10.0).color(purple));
+   });
+  });
+  ui.add_space(12.0);
+  let (rect,_)=ui.allocate_exact_size(Vec2::new(ui.available_width(),265.0),egui::Sense::hover());
   let painter=ui.painter_at(rect);
-  painter.rect_filled(rect,egui::CornerRadius::same(18),Color32::from_rgb(27,20,37));
-  painter.rect_stroke(rect,egui::CornerRadius::same(18),egui::Stroke::new(1.0,Color32::from_rgb(65,47,83)),egui::StrokeKind::Inside);
-  let left=egui::pos2(rect.left()+rect.width()*0.22,rect.center().y);
-  let upper=egui::pos2(rect.left()+rect.width()*0.67,rect.top()+75.0);
-  let lower=egui::pos2(rect.left()+rect.width()*0.67,rect.top()+177.0);
-  for end in [upper,lower]{
-   let mut prev=left;
-   for n in 1..=28{let t=n as f32/28.0;let omt=1.0-t;let p=egui::pos2(omt*omt*left.x+2.0*omt*t*(left.x+end.x)*0.5+t*t*end.x,omt*omt*left.y+2.0*omt*t*end.y+t*t*end.y);painter.line_segment([prev,p],egui::Stroke::new(1.5,Color32::from_rgb(105,78,139)));prev=p;}
-   painter.circle_filled(end,3.5,accent);
+  painter.rect_filled(rect,egui::CornerRadius::same(20),Color32::from_rgb(25,20,36));
+  painter.rect_stroke(rect,egui::CornerRadius::same(20),egui::Stroke::new(1.0,Color32::from_rgb(78,57,103)),egui::StrokeKind::Inside);
+  // Тонкая сетка и неоновые линии создают ощущение терминала Зоны.
+  for n in 0..9{
+   let x=rect.left()+rect.width()*0.43+n as f32*rect.width()*0.065;
+   painter.line_segment([egui::pos2(x,rect.top()+18.0),egui::pos2(x,rect.bottom()-18.0)],egui::Stroke::new(0.6,Color32::from_rgba_unmultiplied(130,100,170,15)));
   }
-  painter.circle_filled(left,28.0,Color32::from_rgb(64,49,82));
-  painter.circle_stroke(left,28.0,egui::Stroke::new(1.5,purple));
-  painter.text(left,egui::Align2::CENTER_CENTER,"♟",egui::FontId::proportional(27.0),Color32::WHITE);
-  painter.text(egui::pos2(left.x,left.y+42.0),egui::Align2::CENTER_CENTER,"ТЫ В ЗОНЕ",egui::FontId::proportional(11.0),Color32::from_rgb(177,168,193));
-  for (pos,title,subtitle,detail) in [(upper,"ВАСИЛИЙ","Голосовой помощник",if self.voice.is_some(){"● СЛУШАЕТ"}else{"○ ОЖИДАЕТ"}),(lower,"АУКЦИОН RU","Мониторинг истории цен","ПОИСК ПРЕДМЕТОВ")]{
-   let card=egui::Rect::from_min_size(egui::pos2(pos.x,pos.y-35.0),Vec2::new(rect.width()*0.27,72.0));
-   painter.rect_filled(card,egui::CornerRadius::same(11),Color32::from_rgb(48,39,59));
-   painter.rect_stroke(card,egui::CornerRadius::same(11),egui::Stroke::new(1.0,Color32::from_rgb(83,67,103)),egui::StrokeKind::Inside);
-   painter.circle_filled(egui::pos2(card.left()+15.0,card.center().y),4.0,Color32::from_rgb(47,224,154));
-   painter.text(egui::pos2(card.left()+28.0,card.top()+17.0),egui::Align2::LEFT_CENTER,title,egui::FontId::proportional(13.0),Color32::WHITE);
-   painter.text(egui::pos2(card.left()+28.0,card.top()+36.0),egui::Align2::LEFT_CENTER,subtitle,egui::FontId::proportional(10.5),Color32::from_rgb(184,177,197));
-   painter.text(egui::pos2(card.right()-10.0,card.top()+56.0),egui::Align2::RIGHT_CENTER,detail,egui::FontId::proportional(9.0),accent);
+  let glow=(t*0.8).sin()*0.5+0.5;
+  let avatar=egui::pos2(rect.left()+rect.width()*0.73,rect.top()+112.0);
+  for n in 0..4{
+   let radius=47.0+n as f32*17.0+glow*5.0;
+   painter.circle_stroke(avatar,radius,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(165,112,255,(42.0-n as f32*7.0) as u8)));
   }
-  ui.add_space(14.0);ui.columns(2,|cols|{panel(&mut cols[0],|u|{u.label(RichText::new("БАЗА ПРЕДМЕТОВ").color(accent).strong());u.heading(self.items.len().to_string());u.label("Записей в локальном каталоге");if u.button("Открыть каталог →").clicked(){self.page=Page::Items;}});panel(&mut cols[1],|u|{u.label(RichText::new("МОИ ОТМЕТКИ").color(accent).strong());u.heading(self.markers.len().to_string());u.label("Сохранено локально");if u.button("Открыть карту →").clicked(){self.page=Page::Map;}});});ui.add_space(14.0);panel(ui,|u|{u.label(RichText::new("БЫСТРЫЕ ДЕЙСТВИЯ").color(accent).strong());u.horizontal_wrapped(|u|{if u.button("⟳ Обновить базу предметов").clicked(){self.refresh();}if u.button("Открыть карту сообщества").clicked(){let _=open::that(MAP_URL);}});u.label("Каталог загружается из публичного источника STALCRAFT Wiki. Данные аукциона не подменяются вымышленными ценами.");u.separator();u.label(RichText::new("ГОЛОСОВОЙ ПОМОЩНИК ВАСИЛИЙ").color(accent).strong());u.label("Скажи «Василий», затем попроси разделить добычу.");if u.button(if self.voice.is_some(){"■ Остановить Василия"}else{"🎙 Запустить Василия"}).clicked(){self.toggle_voice();}});},
+  // Портрет Василия: капюшон, маска и светящиеся глаза — прямо на главном экране.
+  let hood=vec![egui::pos2(avatar.x-48.0,avatar.y+47.0),egui::pos2(avatar.x-45.0,avatar.y-19.0),egui::pos2(avatar.x-28.0,avatar.y-49.0),egui::pos2(avatar.x+2.0,avatar.y-60.0),egui::pos2(avatar.x+34.0,avatar.y-43.0),egui::pos2(avatar.x+49.0,avatar.y+7.0),egui::pos2(avatar.x+44.0,avatar.y+48.0)];
+  painter.add(egui::Shape::convex_polygon(hood,Color32::from_rgb(10,12,21),egui::Stroke::new(2.0,Color32::from_rgb(123,79,174))));
+  let face=vec![egui::pos2(avatar.x-29.0,avatar.y-20.0),egui::pos2(avatar.x-17.0,avatar.y-39.0),egui::pos2(avatar.x+17.0,avatar.y-37.0),egui::pos2(avatar.x+31.0,avatar.y-14.0),egui::pos2(avatar.x+27.0,avatar.y+27.0),egui::pos2(avatar.x,avatar.y+39.0),egui::pos2(avatar.x-27.0,avatar.y+25.0)];
+  painter.add(egui::Shape::convex_polygon(face,Color32::from_rgb(36,37,52),egui::Stroke::new(1.0,Color32::from_rgb(83,79,108))));
+  for side in [-1.0,1.0]{
+   let eye=egui::pos2(avatar.x+side*14.0,avatar.y-12.0);
+   painter.circle_filled(eye,11.0,Color32::from_rgba_unmultiplied(172,73,255,(55.0+65.0*glow) as u8));
+   painter.circle_filled(eye,5.5,Color32::from_rgb(204,137,255));
+   painter.circle_filled(eye,2.0,Color32::WHITE);
+  }
+  painter.rect_filled(egui::Rect::from_center_size(egui::pos2(avatar.x,avatar.y+19.0),Vec2::new(43.0,25.0)),egui::CornerRadius::same(7),Color32::from_rgb(17,24,34));
+  for side in [-13.0,13.0]{let f=egui::pos2(avatar.x+side,avatar.y+19.0);painter.circle_filled(f,7.0,Color32::from_rgb(63,77,92));painter.circle_stroke(f,7.0,egui::Stroke::new(1.0,Color32::from_rgb(120,146,164)));}
+  painter.line_segment([egui::pos2(avatar.x-8.0,avatar.y+34.0),egui::pos2(avatar.x+8.0,avatar.y+34.0)],egui::Stroke::new(2.0,accent));
+  painter.text(egui::pos2(avatar.x,rect.top()+190.0),egui::Align2::CENTER_CENTER,"ВАСИЛИЙ",egui::FontId::proportional(17.0),Color32::WHITE);
+  painter.text(egui::pos2(avatar.x,rect.top()+212.0),egui::Align2::CENTER_CENTER,if self.voice.is_some(){"● НА СВЯЗИ"}else{"○ ОЖИДАЕТ КОМАНДУ"},egui::FontId::proportional(9.5),if self.voice.is_some(){Color32::from_rgb(53,226,160)}else{Color32::from_rgb(171,151,195)});
+  painter.text(egui::pos2(rect.left()+25.0,rect.top()+100.0),egui::Align2::LEFT_CENTER,"ТВОЙ НАПАРНИК В ЗОНЕ",egui::FontId::proportional(11.0),accent);
+  painter.text(egui::pos2(rect.left()+25.0,rect.top()+132.0),egui::Align2::LEFT_CENTER,"Голосовые команды",egui::FontId::proportional(19.0),Color32::WHITE);
+  painter.text(egui::pos2(rect.left()+25.0,rect.top()+158.0),egui::Align2::LEFT_CENTER,"Расчёт добычи • помощь • быстрые действия",egui::FontId::proportional(10.5),Color32::from_rgb(175,168,190));
+  painter.line_segment([egui::pos2(rect.left()+25.0,rect.top()+185.0),egui::pos2(rect.left()+rect.width()*0.43,rect.top()+185.0)],egui::Stroke::new(1.0,Color32::from_rgb(89,65,119)));
+  ui.add_space(12.0);
+  ui.columns(4,|c|{
+   panel(&mut c[0],|u|{u.label(RichText::new("БАЗА").size(10.0).strong().color(accent));u.heading(self.items.len().to_string());u.label(RichText::new("предметов").size(10.0).color(Color32::GRAY));if u.button("Открыть →").clicked(){self.page=Page::Items;}});
+   panel(&mut c[1],|u|{u.label(RichText::new("ОТМЕТКИ").size(10.0).strong().color(Color32::from_rgb(104,224,166)));u.heading(self.markers.len().to_string());u.label(RichText::new("на карте").size(10.0).color(Color32::GRAY));if u.button("К карте →").clicked(){self.page=Page::Map;}});
+   panel(&mut c[2],|u|{u.label(RichText::new("АУКЦИОН").size(10.0).strong().color(Color32::from_rgb(255,190,92)));u.heading(if self.auction_data.is_some(){"ГОТОВ"}else{"RU"});u.label(RichText::new("история цен").size(10.0).color(Color32::GRAY));if u.button("Проверить →").clicked(){self.page=Page::Auction;}});
+   panel(&mut c[3],|u|{u.label(RichText::new("РАСЧЁТ").size(10.0).strong().color(Color32::from_rgb(255,126,180)));u.heading("₽");u.label(RichText::new("делёж добычи").size(10.0).color(Color32::GRAY));if u.button("Посчитать →").clicked(){self.page=Page::Calculator;}});
+  });
+  ui.add_space(12.0);
+  ui.columns(2,|c|{
+   panel(&mut c[0],|u|{
+    u.horizontal(|u|{u.label(RichText::new("ВАСИЛИЙ").size(12.0).strong().color(purple));u.with_layout(egui::Layout::right_to_left(egui::Align::Center),|u|{u.label(RichText::new(if self.voice.is_some(){"● АКТИВЕН"}else{"○ ОФЛАЙН"}).size(9.0).strong().color(if self.voice.is_some(){Color32::from_rgb(53,226,160)}else{Color32::GRAY}));});});
+    u.label("«Василий, раздели миллион рублей на троих»");
+    if u.button(if self.voice.is_some(){"■ Выключить голос"}else{"🎙 Позвать Василия"}).clicked(){self.toggle_voice();}
+    if u.small_button("Открыть профиль помощника →").clicked(){self.page=Page::Vasily;}
+   });
+   panel(&mut c[1],|u|{
+    u.label(RichText::new("БЫСТРЫЕ ДЕЙСТВИЯ").size(12.0).strong().color(accent));
+    u.horizontal_wrapped(|u|{if u.button("⟳ Обновить базу").clicked(){self.refresh();}if u.button("Открыть карту сообщества ↗").clicked(){let _=open::that(MAP_URL);}});
+    u.label(RichText::new("Каталог загружается из публичного источника STALCRAFT Wiki. Цены не выдумываются.").size(10.5).color(Color32::from_rgb(169,165,183)));
+   });
+  });
+ },
  Page::Items=>{ui.heading(RichText::new("БАЗА ПРЕДМЕТОВ").color(Color32::from_rgb(235,228,255)).size(24.0));ui.label("Поиск по названию, категории и ID · данные хранятся локально");ui.add_space(10.0);ui.horizontal(|u|{u.add_sized([300.0,30.0],egui::TextEdit::singleline(&mut self.query).hint_text("Поиск предмета…"));let mut cats:Vec<String>=self.items.iter().map(|x|x.category.clone()).collect();cats.sort();cats.dedup();egui::ComboBox::from_id_salt("cat").selected_text(&self.category).show_ui(u,|u|{u.selectable_value(&mut self.category,"Все категории".into(),"Все категории");for c in cats{u.selectable_value(&mut self.category,c.clone(),c);}});if u.add_enabled(!self.busy,egui::Button::new(if self.busy{"Загрузка…"}else{"⟳ Обновить базу"})).clicked(){self.refresh();}});ui.add_space(8.0);egui::ScrollArea::vertical().show(ui,|u|{egui::Grid::new("items_grid").striped(true).num_columns(4).show(u,|u|{for h in ["ПРЕДМЕТ","КАТЕГОРИЯ","ГДЕ ИСКАТЬ","ID / ЗАМЕТКА"]{u.label(RichText::new(h).color(accent).strong());}u.end_row();for i in &self.items{let q=self.query.to_lowercase();if !q.is_empty()&&!format!("{} {} {}",i.name,i.category,i.id).to_lowercase().contains(&q){continue}if self.category!="Все категории"&&i.category!=self.category{continue}u.label(&i.name);u.label(&i.category);u.label(if i.where_to.is_empty(){"—"}else{&i.where_to});u.label(format!("{} · {}",i.id,i.note));u.end_row();}});});if self.items.is_empty(){ui.add_space(20.0);ui.label(RichText::new("Каталог пока пуст. Нажми «Обновить базу».").color(Color32::LIGHT_GRAY));}},
  Page::Map=>{ui.heading(RichText::new("КАРТА ЗОНЫ").color(Color32::from_rgb(235,228,255)).size(24.0));ui.label("Карта сообщества открывается во внешнем браузере; личные отметки хранятся локально.");ui.add_space(10.0);if ui.button("↗ Открыть интерактивную карту STALCRAFT").clicked(){let _=open::that(MAP_URL);}ui.add_space(12.0);panel(ui,|u|{u.label(RichText::new("ДОБАВИТЬ ОТМЕТКУ").color(accent).strong());u.horizontal(|u|{u.add_sized([200.0,28.0],egui::TextEdit::singleline(&mut self.marker_name).hint_text("Название"));u.add_sized([300.0,28.0],egui::TextEdit::singleline(&mut self.marker_info).hint_text("Описание / что искать"));if u.button("＋ Сохранить").clicked(){self.add_marker();}});});ui.add_space(10.0);ui.label(RichText::new("МОИ ОТМЕТКИ").color(accent).strong());let mut del=None;egui::ScrollArea::vertical().show(ui,|u|{for m in &self.markers{u.horizontal(|u|{u.label(RichText::new(&m.name).strong());u.label(&m.info);if u.small_button("Удалить").clicked(){del=Some(m.id);}});u.separator();}});if let Some(id)=del{let _=self.conn.execute("DELETE FROM markers WHERE id=?1",[id]);self.markers=load_markers(&self.conn);}},
 
