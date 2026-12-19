@@ -204,7 +204,7 @@ impl eframe::App for App {
    painter.add(egui::Shape::convex_polygon(hood,Color32::from_rgb(13,15,25),egui::Stroke::new(2.0,Color32::from_rgb(105,72,145))));
    let face=vec![egui::pos2(center.x-29.0,center.y-20.0),egui::pos2(center.x-16.0,center.y-37.0),egui::pos2(center.x+15.0,center.y-35.0),egui::pos2(center.x+31.0,center.y-14.0),egui::pos2(center.x+26.0,center.y+21.0),egui::pos2(center.x,center.y+34.0),egui::pos2(center.x-25.0,center.y+19.0)];
    painter.add(egui::Shape::convex_polygon(face,Color32::from_rgb(39,39,54),egui::Stroke::new(1.5,Color32::from_rgb(76,75,99))));
-   for side in [-1.0,1.0]{let eye=egui::pos2(center.x+side*14.0,center.y-13.0);painter.circle_filled(eye,11.0,Color32::from_rgba_unmultiplied(171,74,255,(45.0+70.0*pulse) as u8));painter.ellipse_filled(egui::Rect::from_center_size(eye,Vec2::new(12.0,6.0)),Color32::from_rgb(191,104,255));painter.circle_filled(eye,2.0,Color32::WHITE);}
+   for side in [-1.0,1.0]{let eye=egui::pos2(center.x+side*14.0,center.y-13.0);painter.circle_filled(eye,11.0,Color32::from_rgba_unmultiplied(171,74,255,(45.0+70.0*pulse) as u8));painter.circle_filled(eye,6.0,Color32::from_rgb(191,104,255));painter.circle_filled(eye,2.0,Color32::WHITE);}
    painter.line_segment([egui::pos2(center.x-28.0,center.y-25.0),egui::pos2(center.x+28.0,center.y-25.0)],egui::Stroke::new(3.0,Color32::from_rgb(18,19,30)));
    painter.rect_filled(egui::Rect::from_center_size(egui::pos2(center.x,center.y+17.0),Vec2::new(42.0,23.0)),egui::CornerRadius::same(7),Color32::from_rgb(20,25,36));
    for side in [-13.0,13.0]{let filter=egui::pos2(center.x+side,center.y+17.0);painter.circle_filled(filter,7.0,Color32::from_rgb(66,76,91));painter.circle_stroke(filter,7.0,egui::Stroke::new(1.5,Color32::from_rgb(113,131,150)));}
