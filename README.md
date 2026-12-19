@@ -1,32 +1,33 @@
-# STALCRAFT Assistant RU — Reborn (Rust)
+# STALZONE ASSISTANT
 
-Native Windows desktop application built with Rust + egui + SQLite. No Python, Node.js or embedded browser runtime is used by the app.
+Нативное Windows-приложение на Rust для игры STALZONE (ранее STALCRAFT).
 
-## Features in this starter release
-- Local item catalogue with search and category filtering.
-- Catalogue refresh from the community STALCRAFT Wiki JSON listing.
-- Community map opened in the system browser.
-- Local user markers stored in SQLite.
-- Manual auction-price journal (no fabricated live prices; an authenticated/public market API has not been verified).
-- Loot split calculator.
-- Optional Windows voice assistant named Vasiliy: wake phrase, Russian spoken loot-splitting commands, and spoken results.
-- Dark STALZONE-inspired visual theme and custom Windows icon.
+## Цель проекта
+Один переносимый Windows EXE без установщика и без необходимости устанавливать Rust, Python или Node.js на компьютере пользователя.
 
-## Windows installer
-Push to GitHub or run **Actions → Build STALCRAFT Assistant RU (Rust) → Run workflow**. The Windows runner compiles the native app and creates `STALCRAFT-Assistant-RU-Setup.exe` using Inno Setup. Download it from the workflow's Artifacts section.
+## Текущая основа
+- Rust + egui — нативный интерфейс.
+- SQLite с bundled SQLite — локальная база.
+- Каталог предметов и локальные заметки.
+- Ручной журнал цен и прототип истории аукциона.
+- Калькулятор разделения лута.
+- Голосовой модуль-прототип.
+- GitHub Actions собирает Windows x64 EXE.
 
-## Local development
-Install Rust stable and run `cargo run`. On Windows, the build script embeds the application icon in the executable.
+## Скачать EXE
+Открой вкладку **Actions**, выбери успешную сборку **Build STALZONE Assistant (portable EXE)** и скачай artifact `STALZONE-ASSISTANT-Portable`.
 
-## Data and privacy
-The SQLite database is stored under `%APPDATA%/STALCRAFT Assistant RU/assistant.db`. Item catalogue refresh requires internet. Markers and manually entered prices remain local.
+## Сборка
+GitHub Actions собирает приложение на Windows runner. На пользовательском ПК инструменты разработки не нужны.
 
-## Voice assistant (Vasiliy)
-- Start listening from the Overview or Calculator page, say “Василий”, then give a command such as “раздели пятьсот тысяч на четыре человека”.
-- Uses Windows System.Speech; Russian speech recognition and a Russian text-to-speech voice must be installed in Windows. Microphone access is required. If the Russian recognizer is missing, Windows will report that voice recognition is unavailable; the calculator remains usable manually.
-- Listening stops when the user presses the stop button or closes the app.
+## Важные ограничения, которые ещё предстоит устранить
+- Голосовой модуль в текущей основе использует Windows Speech и требует наличия русского компонента распознавания/голоса в Windows. Это пока НЕ полностью автономная поставка с моделями внутри EXE.
+- Источники предметов, карт и аукциона унаследованы от старой STALCRAFT-версии проекта. Их совместимость с актуальной STALZONE нужно отдельно проверить до заявления о поддержке live-данных.
+- Интерактивная карта и точные координаты локаций требуют подтверждённых игровых данных.
+- Аукционные цены нельзя показывать как реальные, пока источник и региональный API не проверены.
 
-## Current limitations
-- The map is launched in the default browser; a native in-app map SDK has not been integrated.
-- Auction prices are entered manually until a documented, reliable RU market API is confirmed.
-- Search locations for items are notes, not verified farm recommendations.
+## Принципы
+- Не подменять реальные цены выдуманными.
+- Не выдавать неподтверждённые места фарма за проверенные.
+- Секреты API не хранить в исходном коде.
+- По возможности выполнять калькулятор, базу и справочные функции офлайн.
