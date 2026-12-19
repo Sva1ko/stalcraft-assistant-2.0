@@ -45,7 +45,7 @@ try {
     [Console]::Out.Flush()
     exit 1
 }
-"#
+"#;
         let mut child = Command::new("powershell.exe")
             .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script])
             .stdin(Stdio::null())
