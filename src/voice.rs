@@ -15,6 +15,7 @@ pub fn start_listener() -> Result<Listener, String> {
     {
         let script = r#"
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
 try {
     Add-Type -AssemblyName System.Speech
     $culture = [Globalization.CultureInfo]::GetCultureInfo('ru-RU')
