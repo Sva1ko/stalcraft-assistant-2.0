@@ -1,4 +1,4 @@
-# STALZONE ASSISTANT
+# STALZONE HELPER
 
 Нативное Windows-приложение на Rust для игры STALZONE (ранее STALCRAFT).
 
@@ -15,7 +15,7 @@
 - GitHub Actions собирает Windows x64 EXE.
 
 ## Скачать EXE
-Открой вкладку **Actions**, выбери успешную сборку **Build STALZONE Assistant (portable EXE)** и скачай artifact `STALZONE-ASSISTANT-Portable`.
+Открой вкладку **Actions**, выбери успешную сборку **Build STALZONE Helper (portable EXE)** и скачай artifact `STALZONE-HELPER-Portable`.
 
 ## Сборка
 GitHub Actions собирает приложение на Windows runner. На пользовательском ПК инструменты разработки не нужны.
