@@ -1,4 +1,4 @@
-name: Build STALZONE Assistant (portable EXE)
+name: Build STALZONE Helper (portable EXE)
 
 on:
   workflow_dispatch:
@@ -34,14 +34,14 @@ jobs:
       - name: Verify executable
         shell: pwsh
         run: |
-          $exe = "target/x86_64-pc-windows-msvc/release/stalzone-assistant.exe"
+          $exe = "target/x86_64-pc-windows-msvc/release/stalzone-helper.exe"
           if (!(Test-Path $exe)) { throw "Portable EXE was not produced: $exe" }
           Get-Item $exe | Format-List Name,Length,FullName
 
       - name: Upload portable EXE
         uses: actions/upload-artifact@v4
         with:
-          name: STALZONE-ASSISTANT-Portable
-          path: target/x86_64-pc-windows-msvc/release/stalzone-assistant.exe
+          name: STALZONE-HELPER-Portable
+          path: target/x86_64-pc-windows-msvc/release/stalzone-helper.exe
           if-no-files-found: error
           retention-days: 30
