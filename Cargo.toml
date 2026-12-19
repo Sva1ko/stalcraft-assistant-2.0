@@ -1,0 +1,26 @@
+[package]
+name = "stalcraft-assistant-ru"
+version = "2.0.0"
+edition = "2021"
+description = "STALCRAFT Assistant RU — Reborn"
+authors = ["STALCRAFT Assistant RU"]
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
+egui = "0.31"
+rusqlite = { version = "0.33", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+open = "5"
+chrono = { version = "0.4", features = ["clock"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[build-dependencies]
+winres = "0.1"
