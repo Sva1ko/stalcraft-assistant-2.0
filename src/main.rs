@@ -186,8 +186,8 @@ impl eframe::App for App {
  Page::Vasily=>{
   let time=ctx.input(|i|i.time) as f32;
   let pulse=(time*2.2).sin()*0.5+0.5;
-  ui.heading(RichText::new("ВАСИЛИЙ · ГОЛОСОВОЙ ПОМОЩНИК").size(25.0).strong().color(Color32::from_rgb(235,228,255)));
-  ui.label(RichText::new("Твой напарник по Зоне. Говори по-русски — Василий поможет с расчётами.").color(Color32::from_rgb(177,168,193)));
+  ui.heading(RichText::new("ВАСИЛИЙ · СТАЛКЕРСКИЙ ГОЛОСОВОЙ ПОМОЩНИК").size(25.0).strong().color(Color32::from_rgb(235,228,255)));
+  ui.label(RichText::new("Твой напарник по Зоне. Назови его имя и отдай команду — он ответит голосом.").color(Color32::from_rgb(177,168,193)));
   ui.add_space(12.0);
   let (rect,_)=ui.allocate_exact_size(Vec2::new(ui.available_width(),300.0),egui::Sense::hover());
   let painter=ui.painter_at(rect);
@@ -199,15 +199,17 @@ impl eframe::App for App {
    let alpha=(95.0-(n as f32*22.0))*pulse;
    painter.circle_stroke(center,radius,egui::Stroke::new(1.5,Color32::from_rgba_unmultiplied(174,112,255,alpha as u8)));
   }
-  painter.circle_filled(center,53.0,Color32::from_rgb(71,49,94));
-  painter.circle_stroke(center,53.0,egui::Stroke::new(2.0,Color32::from_rgb(181,129,255)));
-  painter.circle_filled(egui::pos2(center.x,center.y-7.0),31.0,Color32::from_rgb(37,34,48));
-  painter.circle_filled(egui::pos2(center.x,center.y+4.0),22.0,Color32::from_rgb(89,83,104));
-  painter.rect_filled(egui::Rect::from_center_size(egui::pos2(center.x,center.y+8.0),Vec2::new(43.0,14.0)),egui::CornerRadius::same(5),Color32::from_rgb(26,31,42));
-  painter.line_segment([egui::pos2(center.x-15.0,center.y+8.0),egui::pos2(center.x+15.0,center.y+8.0)],egui::Stroke::new(2.0,Color32::from_rgb(66,220,210)));
-  painter.circle_filled(egui::pos2(center.x-11.0,center.y-8.0),4.0,Color32::from_rgb(66,220,210));
-  painter.circle_filled(egui::pos2(center.x+11.0,center.y-8.0),4.0,Color32::from_rgb(66,220,210));
-  painter.text(egui::pos2(center.x,rect.top()+207.0),egui::Align2::CENTER_CENTER,"ВАСИЛИЙ",egui::FontId::proportional(22.0),Color32::WHITE);
+  // Василий — мрачный сталкер в капюшоне с пульсирующими фиолетовыми глазами.
+   let hood=vec![egui::pos2(center.x-47.0,center.y+39.0),egui::pos2(center.x-43.0,center.y-20.0),egui::pos2(center.x-25.0,center.y-48.0),egui::pos2(center.x+4.0,center.y-58.0),egui::pos2(center.x+34.0,center.y-38.0),egui::pos2(center.x+48.0,center.y+8.0),egui::pos2(center.x+43.0,center.y+43.0),egui::pos2(center.x-43.0,center.y+43.0)];
+   painter.add(egui::Shape::convex_polygon(hood,Color32::from_rgb(13,15,25),egui::Stroke::new(2.0,Color32::from_rgb(105,72,145))));
+   let face=vec![egui::pos2(center.x-29.0,center.y-20.0),egui::pos2(center.x-16.0,center.y-37.0),egui::pos2(center.x+15.0,center.y-35.0),egui::pos2(center.x+31.0,center.y-14.0),egui::pos2(center.x+26.0,center.y+21.0),egui::pos2(center.x,center.y+34.0),egui::pos2(center.x-25.0,center.y+19.0)];
+   painter.add(egui::Shape::convex_polygon(face,Color32::from_rgb(39,39,54),egui::Stroke::new(1.5,Color32::from_rgb(76,75,99))));
+   for side in [-1.0,1.0]{let eye=egui::pos2(center.x+side*14.0,center.y-13.0);painter.circle_filled(eye,11.0,Color32::from_rgba_unmultiplied(171,74,255,(45.0+70.0*pulse) as u8));painter.ellipse_filled(egui::Rect::from_center_size(eye,Vec2::new(12.0,6.0)),Color32::from_rgb(191,104,255));painter.circle_filled(eye,2.0,Color32::WHITE);}
+   painter.line_segment([egui::pos2(center.x-28.0,center.y-25.0),egui::pos2(center.x+28.0,center.y-25.0)],egui::Stroke::new(3.0,Color32::from_rgb(18,19,30)));
+   painter.rect_filled(egui::Rect::from_center_size(egui::pos2(center.x,center.y+17.0),Vec2::new(42.0,23.0)),egui::CornerRadius::same(7),Color32::from_rgb(20,25,36));
+   for side in [-13.0,13.0]{let filter=egui::pos2(center.x+side,center.y+17.0);painter.circle_filled(filter,7.0,Color32::from_rgb(66,76,91));painter.circle_stroke(filter,7.0,egui::Stroke::new(1.5,Color32::from_rgb(113,131,150)));}
+   painter.line_segment([egui::pos2(center.x-8.0,center.y+31.0),egui::pos2(center.x+8.0,center.y+31.0)],egui::Stroke::new(2.0,Color32::from_rgb(66,220,210)));
+   painter.text(egui::pos2(center.x,rect.top()+207.0),egui::Align2::CENTER_CENTER,"ВАСИЛИЙ",egui::FontId::proportional(22.0),Color32::WHITE);
   let state=if self.voice.is_some(){"● СЛУШАЮ ТЕБЯ"}else{"○ ОЖИДАЮ ЗАПУСКА"};
   painter.text(egui::pos2(center.x,rect.top()+235.0),egui::Align2::CENTER_CENTER,state,egui::FontId::proportional(11.0),if self.voice.is_some(){Color32::from_rgb(53,226,160)}else{Color32::from_rgb(181,160,205)});
   let wave_y=rect.bottom()-27.0;
