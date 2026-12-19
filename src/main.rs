@@ -18,7 +18,7 @@ const MAP_URL: &str = "https://stalcraft.wiki/maps";
 
 fn data_dir() -> PathBuf {
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    let p = base.join("STALZONE ASSISTANT"); let _ = std::fs::create_dir_all(&p); p
+    let p = base.join("STALZONE HELPER"); let _ = std::fs::create_dir_all(&p); p
 }
 fn db() -> Connection {
     let c=Connection::open(data_dir().join("assistant.db")).expect("Не удалось открыть локальную базу");
@@ -43,7 +43,7 @@ impl App {
  fn toggle_voice(&mut self){ if self.voice.is_some(){ if let Some(mut listener)=self.voice.take(){let _=listener.child.kill();} self.voice_armed=false; self.status="Василий выключен.".into(); return; } match voice::start_listener(){Ok(listener)=>{self.voice=Some(listener);self.voice_armed=false;self.status="Запускаю Василия и подключаю микрофон…".into();},Err(e)=>self.status=format!("Не удалось запустить Василия: {e}")} }
  fn handle_voice_command(&mut self, command:&str){ if let Some((amount,members))=voice::parse_split_command(command){self.voice_armed=false;self.page=Page::Calculator;self.amount=format!("{}",amount);self.members=members.to_string();self.calculate();let reply=format!("Готово. На каждого: {:.2} рублей.",amount/members as f64);self.status=format!("Василий: {reply}");voice::speak(&reply);}else if command.to_lowercase().contains("добыч"){self.voice_armed=true;self.status="Василий: назови сумму и количество участников. Например: миллион рублей на троих.".into();voice::speak("Хорошо. Назови сумму и количество участников. Например: миллион рублей на троих.");}else{self.voice_armed=false;self.status="Василий не понял команду. Скажи: «раздели миллион рублей на троих».".into();voice::speak("Не понял команду. Скажи: раздели миллион рублей на троих.");} }
  fn poll_voice(&mut self){ let messages:Vec<String>=self.voice.as_ref().map(|v|v.rx.try_iter().collect()).unwrap_or_default(); for msg in messages { if msg=="READY"{self.status="Василий слушает. Скажи «Василий», затем команду.".into();voice::speak("Василий на связи. Слушаю тебя, сталкер.");} else if let Some(err)=msg.strip_prefix("ERROR:"){self.status=format!("Голосовой модуль недоступен: {err}. Проверь русский пакет распознавания речи Windows.");self.voice=None;self.voice_armed=false;} else if let Some(text)=msg.strip_prefix("VOICE:"){let spoken=text.to_lowercase();if let Some((_,after))=spoken.split_once("василий"){let after=after.trim();if after.is_empty(){self.voice_armed=true;self.status="Василий слушает команду…".into();voice::speak("Слушаю тебя, сталкер.");}else{self.handle_voice_command(after);}}else if self.voice_armed{self.handle_voice_command(&spoken);}} } if let Some(v)=self.voice.as_mut(){if matches!(v.child.try_wait(),Ok(Some(_))){self.voice=None;self.voice_armed=false;if !self.status.starts_with("Голосовой модуль недоступен"){self.status="Голосовой помощник остановился. Проверь настройки распознавания речи Windows.".into();}}} }
- fn refresh(&mut self){ if self.busy{return} let(tx,rx)=mpsc::channel(); self.rx=Some(rx);self.busy=true;self.status="Загружаю каталог предметов…".into();thread::spawn(move||{let result=(||{let client=reqwest::blocking::Client::builder().user_agent("STALZONE-ASSISTANT/2.0").timeout(std::time::Duration::from_secs(40)).build().map_err(|e|e.to_string())?;let v:serde_json::Value=client.get(ITEMS_URL).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;let arr=if v.is_array(){v.as_array().unwrap().clone()}else{["items","data","results","listing"].iter().find_map(|k|v.get(*k).and_then(|x|x.as_array()).cloned()).ok_or("Источник вернул неизвестный формат")?};let out=arr.into_iter().filter_map(|x|serde_json::from_value::<ApiItem>(x).ok()).map(|x|Item{id:val(x.id),name:val(x.name),category:val(x.category),where_to:String::new(),note:"Справочная запись; места поиска можно добавить отдельно.".into()}).filter(|x|!x.name.is_empty()).collect();Ok(out)})();let _=tx.send(result);}); }
+ fn refresh(&mut self){ if self.busy{return} let(tx,rx)=mpsc::channel(); self.rx=Some(rx);self.busy=true;self.status="Загружаю каталог предметов…".into();thread::spawn(move||{let result=(||{let client=reqwest::blocking::Client::builder().user_agent("STALZONE-HELPER/2.0").timeout(std::time::Duration::from_secs(40)).build().map_err(|e|e.to_string())?;let v:serde_json::Value=client.get(ITEMS_URL).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;let arr=if v.is_array(){v.as_array().unwrap().clone()}else{["items","data","results","listing"].iter().find_map(|k|v.get(*k).and_then(|x|x.as_array()).cloned()).ok_or("Источник вернул неизвестный формат")?};let out=arr.into_iter().filter_map(|x|serde_json::from_value::<ApiItem>(x).ok()).map(|x|Item{id:val(x.id),name:val(x.name),category:val(x.category),where_to:String::new(),note:"Справочная запись; места поиска можно добавить отдельно.".into()}).filter(|x|!x.name.is_empty()).collect();Ok(out)})();let _=tx.send(result);}); }
 
  fn search_auction(&mut self){
   let q=self.auction_query.trim().to_lowercase();
@@ -54,7 +54,7 @@ impl App {
   let(tx,rx)=mpsc::channel();self.auction_rx=Some(rx);self.auction_busy=true;self.status=format!("Ищу историю аукциона: {}…",item.name);
   thread::spawn(move||{let result=(||{
    let url=format!("https://stalcraft.wiki/next-api/auction-history?region=ru&id={}",item.id);
-   let client=reqwest::blocking::Client::builder().user_agent("Mozilla/5.0 STALZONE-ASSISTANT/2.0").timeout(std::time::Duration::from_secs(25)).build().map_err(|e|e.to_string())?;
+   let client=reqwest::blocking::Client::builder().user_agent("Mozilla/5.0 STALZONE-HELPER/2.0").timeout(std::time::Duration::from_secs(25)).build().map_err(|e|e.to_string())?;
    let referer=format!("https://stalcraft.wiki/items/{}/{}",item.category,item.id);
    let response=client.get(url).header(reqwest::header::REFERER,referer).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|format!("Источник аукциона недоступен: {e}"))?;
    let data:AuctionResponse=response.json().map_err(|e|format!("Не удалось прочитать ответ аукциона: {e}"))?;
@@ -152,7 +152,7 @@ impl eframe::App for App {
  });
  egui::TopBottomPanel::top("topbar").frame(egui::Frame::none().fill(Color32::from_rgb(15,17,28)).inner_margin(egui::Margin::symmetric(22,12))).show(ctx,|ui|{
   ui.horizontal(|ui|{
-   ui.label(RichText::new("STALZONE ASSISTANT").size(13.0).strong().color(Color32::from_rgb(222,228,244)));
+   ui.label(RichText::new("STALZONE HELPER").size(13.0).strong().color(Color32::from_rgb(222,228,244)));
    ui.label(RichText::new("/").color(Color32::from_rgb(92,100,121)));
    ui.label(RichText::new(match self.page{Page::Home=>"Главная",Page::Items=>"База предметов",Page::Map=>"Карта",Page::Auction=>"Аукцион",Page::Calculator=>"Калькулятор",Page::Vasily=>"Василий",Page::Settings=>"Настройки"}).size(13.0).color(accent));
    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
@@ -267,9 +267,9 @@ impl eframe::App for App {
    panel(&mut cols[1],|u|{u.label(RichText::new("ВАЖНО: РУССКОЕ РАСПОЗНАВАНИЕ").strong().color(Color32::from_rgb(255,190,92)));u.label("Нужен установленный в Windows движок распознавания ru-RU.");u.label("Параметры → Время и язык → Язык и регион → Русский → Языковые компоненты.");u.label("Если компонента распознавания нет, стандартный движок Windows не поддерживает русский на этом ПК. Василий покажет точную причину.");});
   });
  },
- Page::Settings=>{ui.heading("Настройки");panel(ui,|u|{u.label(RichText::new("STALZONE ASSISTANT — Reborn").color(accent).strong());u.label("Версия 2.0.0 · Rust · SQLite");u.label(format!("Папка данных: {}",data_dir().display()));u.label("Регион: RU — Россия");u.label("Все пользовательские отметки, цены и загруженный каталог хранятся в локальной SQLite-базе.");});}
+ Page::Settings=>{ui.heading("Настройки");panel(ui,|u|{u.label(RichText::new("STALZONE HELPER — Reborn").color(accent).strong());u.label("Версия 2.0.0 · Rust · SQLite");u.label(format!("Папка данных: {}",data_dir().display()));u.label("Регион: RU — Россия");u.label("Все пользовательские отметки, цены и загруженный каталог хранятся в локальной SQLite-базе.");});}
  }});
  }
 }
 fn u_price(ui:&mut egui::Ui,p:&Price){ui.horizontal(|u|{u.label(RichText::new(&p.item).strong());u.label(RichText::new(&p.price).color(Color32::from_rgb(230,177,76)));u.label(&p.note);});ui.separator();}
-fn main()->eframe::Result<()> {let options=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([1280.0,820.0]).with_min_inner_size([980.0,650.0]).with_title("STALZONE ASSISTANT — Reborn"),..Default::default()};eframe::run_native("STALZONE ASSISTANT — Reborn",options,Box::new(|_|Ok(Box::new(App::new()))))}
+fn main()->eframe::Result<()> {let options=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([1280.0,820.0]).with_min_inner_size([980.0,650.0]).with_title("STALZONE HELPER — Reborn"),..Default::default()};eframe::run_native("STALZONE HELPER — Reborn",options,Box::new(|_|Ok(Box::new(App::new()))))}
