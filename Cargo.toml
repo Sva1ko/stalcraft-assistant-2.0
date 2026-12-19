@@ -1,9 +1,9 @@
 [package]
-name = "stalzone-assistant"
+name = "stalzone-helper"
 version = "0.1.0"
 edition = "2021"
-description = "STALZONE Assistant — portable Rust companion"
-authors = ["STALZONE Assistant"]
+description = "STALZONE Helper — portable Rust companion"
+authors = ["STALZONE Helper"]
 
 [dependencies]
 eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
