@@ -75,10 +75,51 @@ impl App {
  fn poll(&mut self){if let Some(rx)=self.rx.take(){match rx.try_recv(){Ok(r)=>{match r{Ok(items)=>{if let Ok(tx)=self.conn.transaction(){let _=tx.execute("DELETE FROM items",[]);for i in &items{let _=tx.execute("INSERT OR REPLACE INTO items(id,name,category,where_to,note) VALUES(?1,?2,?3,?4,?5)",params![i.id,i.name,i.category,i.where_to,i.note]);}let _=tx.commit();}self.items=load_items(&self.conn);self.status=format!("Каталог обновлён: {} предметов.",self.items.len());},Err(e)=>self.status=format!("Не удалось обновить каталог: {e}")}self.busy=false;},Err(mpsc::TryRecvError::Empty)=>{self.rx=Some(rx);},Err(mpsc::TryRecvError::Disconnected)=>{self.busy=false;self.status="Загрузка прервана.".into();}}}}
 }
 
-fn panel(ui:&mut egui::Ui,add:impl FnOnce(&mut egui::Ui)){egui::Frame::group(ui.style()).fill(Color32::from_rgb(25,30,43)).stroke(egui::Stroke::new(1.2,Color32::from_rgb(57,91,117))).corner_radius(14).inner_margin(16.0).show(ui,add);}
+fn panel(ui:&mut egui::Ui,add:impl FnOnce(&mut egui::Ui)){egui::Frame::group(ui.style()).fill(Color32::from_rgb(39,31,50)).stroke(egui::Stroke::new(1.2,Color32::from_rgb(78,61,100))).corner_radius(14).inner_margin(16.0).show(ui,add);}
 impl eframe::App for App {
- fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();self.poll_auction();self.poll_voice();ctx.request_repaint_after(std::time::Duration::from_millis(250));let bg=Color32::from_rgb(12,15,25);let accent=Color32::from_rgb(66,220,210);let purple=Color32::from_rgb(165,112,255);let mut style=(*ctx.style()).clone();style.visuals.dark_mode=true;style.visuals.window_fill=bg;style.visuals.panel_fill=Color32::from_rgb(16,21,34);style.visuals.extreme_bg_color=Color32::from_rgb(10,14,24);style.visuals.faint_bg_color=Color32::from_rgb(27,35,52);style.visuals.selection.bg_fill=Color32::from_rgb(31,103,116);style.visuals.selection.stroke=egui::Stroke::new(1.0,accent);style.visuals.widgets.inactive.bg_fill=Color32::from_rgb(30,39,56);style.visuals.widgets.inactive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(205,218,235));style.visuals.widgets.hovered.bg_fill=Color32::from_rgb(43,74,96);style.visuals.widgets.hovered.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.visuals.widgets.active.bg_fill=Color32::from_rgb(34,116,124);style.visuals.widgets.active.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.spacing.item_spacing=Vec2::new(10.0,9.0);style.spacing.button_padding=Vec2::new(13.0,8.0);ctx.set_style(style);
- egui::SidePanel::left("nav").exact_width(218.0).frame(egui::Frame::side_top_panel(&ctx.style()).fill(Color32::from_rgb(17,23,38)).inner_margin(14.0)).show(ctx,|ui|{ui.add_space(10.);ui.label(RichText::new("☢ STALCRAFT").size(23.0).strong().color(accent));ui.label(RichText::new("ASSISTANT  /  RU  ✦").size(11.0).strong().color(purple));ui.add_space(26.);for (p,t) in [(Page::Home,"⌂  Обзор"),(Page::Items,"▦  Предметы"),(Page::Map,"⌖  Карта и отметки"),(Page::Auction,"₽  Аукцион / цены"),(Page::Calculator,"◈  Калькулятор"),(Page::Settings,"⚙  Настройки")]{if ui.selectable_label(self.page==p,RichText::new(t).size(15.0)).clicked(){self.page=p;}}ui.with_layout(egui::Layout::bottom_up(egui::Align::Min),|ui|{ui.label(RichText::new("REGION  RU · RUSSIA\nVERSION  2.0.0 · RUST").size(10.0).color(Color32::GRAY));});});
+ fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();self.poll_auction();self.poll_voice();ctx.request_repaint_after(std::time::Duration::from_millis(250));let bg=Color32::from_rgb(15,13,22);let accent=Color32::from_rgb(66,220,210);let purple=Color32::from_rgb(165,112,255);let mut style=(*ctx.style()).clone();style.visuals.dark_mode=true;style.visuals.window_fill=bg;style.visuals.panel_fill=Color32::from_rgb(23,18,32);style.visuals.extreme_bg_color=Color32::from_rgb(10,14,24);style.visuals.faint_bg_color=Color32::from_rgb(27,35,52);style.visuals.selection.bg_fill=Color32::from_rgb(31,103,116);style.visuals.selection.stroke=egui::Stroke::new(1.0,accent);style.visuals.widgets.inactive.bg_fill=Color32::from_rgb(30,39,56);style.visuals.widgets.inactive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(205,218,235));style.visuals.widgets.hovered.bg_fill=Color32::from_rgb(43,74,96);style.visuals.widgets.hovered.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.visuals.widgets.active.bg_fill=Color32::from_rgb(34,116,124);style.visuals.widgets.active.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.spacing.item_spacing=Vec2::new(10.0,9.0);style.spacing.button_padding=Vec2::new(13.0,8.0);ctx.set_style(style);
+ egui::SidePanel::left("nav").exact_width(88.0).resizable(false).frame(egui::Frame::side_top_panel(&ctx.style()).fill(Color32::from_rgb(13,15,25)).inner_margin(egui::Margin::same(8))).show(ctx,|ui|{
+  ui.add_space(10.0);
+  ui.vertical_centered(|ui|{
+   ui.label(RichText::new("☢").size(30.0).strong().color(accent));
+   ui.label(RichText::new("STAL").size(10.0).strong().color(Color32::from_rgb(210,220,238)));
+  });
+  ui.add_space(28.0);
+  for (p,ico,label) in [(Page::Home,"⌂","Главная"),(Page::Items,"▦","Предметы"),(Page::Map,"⌖","Карта"),(Page::Auction,"₽","Аукцион"),(Page::Calculator,"◈","Расчёт"),(Page::Settings,"⚙","Настройки")] {
+   let active=self.page==p;
+   let tint=if active{accent}else{Color32::from_rgb(137,146,168)};
+   ui.vertical_centered(|ui|{
+    let frame=egui::Frame::none().fill(if active{Color32::from_rgb(43,30,69)}else{Color32::TRANSPARENT}).corner_radius(12).inner_margin(egui::Margin::symmetric(4,7));
+    let response=frame.show(ui,|ui|{
+     ui.set_width(66.0);
+     ui.vertical_centered(|ui|{
+      let b=ui.add_sized([48.0,42.0],egui::Button::new(RichText::new(ico).size(25.0).color(tint)).fill(Color32::TRANSPARENT).stroke(egui::Stroke::NONE));
+      ui.label(RichText::new(label).size(10.5).color(if active{Color32::WHITE}else{Color32::from_rgb(150,158,177)}));
+      b
+     }).inner
+    }).inner;
+    if response.clicked(){self.page=p;}
+   });
+   ui.add_space(8.0);
+  }
+  ui.with_layout(egui::Layout::bottom_up(egui::Align::Center),|ui|{
+   ui.label(RichText::new("RU").size(10.0).strong().color(purple));
+   ui.add_space(8.0);
+   ui.label(RichText::new("●").size(18.0).color(Color32::from_rgb(44,225,151)));
+  });
+ });
+ egui::TopBottomPanel::top("topbar").frame(egui::Frame::none().fill(Color32::from_rgb(15,17,28)).inner_margin(egui::Margin::symmetric(22,12))).show(ctx,|ui|{
+  ui.horizontal(|ui|{
+   ui.label(RichText::new("STALCRAFT ASSISTANT").size(13.0).strong().color(Color32::from_rgb(222,228,244)));
+   ui.label(RichText::new("/").color(Color32::from_rgb(92,100,121)));
+   ui.label(RichText::new(match self.page{Page::Home=>"Главная",Page::Items=>"База предметов",Page::Map=>"Карта",Page::Auction=>"Аукцион",Page::Calculator=>"Калькулятор",Page::Settings=>"Настройки"}).size(13.0).color(accent));
+   ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
+    ui.label(RichText::new("● RU · ONLINE").size(11.0).strong().color(Color32::from_rgb(51,220,153)));
+    ui.add_space(12.0);
+    ui.label(RichText::new("☢ REBORN").size(11.0).strong().color(purple));
+   });
+  });
+ });
  egui::TopBottomPanel::bottom("status").show(ctx,|ui|{ui.horizontal(|ui|{ui.colored_label(Color32::from_rgb(105,190,120),"●");ui.label(&self.status);ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.colored_label(purple,"✦ STALZONE NEON");});});});
  egui::CentralPanel::default().frame(egui::Frame::NONE.inner_margin(20.0)).show(ctx,|ui|{match self.page{
  Page::Home=>{ui.heading(RichText::new("ТВОЯ ЗОНА. ТВОИ ПРАВИЛА.").size(27.0).strong().color(Color32::from_rgb(235,243,255)));ui.label(RichText::new("STALCRAFT Assistant RU — Reborn").color(accent));ui.add_space(18.0);ui.columns(2,|cols|{panel(&mut cols[0],|u|{u.label(RichText::new("БАЗА ПРЕДМЕТОВ").color(accent).strong());u.heading(self.items.len().to_string());u.label("Записей в локальном каталоге");if u.button("Открыть каталог →").clicked(){self.page=Page::Items;}});panel(&mut cols[1],|u|{u.label(RichText::new("МОИ ОТМЕТКИ").color(accent).strong());u.heading(self.markers.len().to_string());u.label("Сохранено локально");if u.button("Открыть карту →").clicked(){self.page=Page::Map;}});});ui.add_space(14.0);panel(ui,|u|{u.label(RichText::new("БЫСТРЫЕ ДЕЙСТВИЯ").color(accent).strong());u.horizontal_wrapped(|u|{if u.button("⟳ Обновить базу предметов").clicked(){self.refresh();}if u.button("Открыть карту сообщества").clicked(){let _=open::that(MAP_URL);}});u.label("Каталог загружается из публичного источника STALCRAFT Wiki. Данные аукциона не подменяются вымышленными ценами.");u.separator();u.label(RichText::new("ГОЛОСОВОЙ ПОМОЩНИК ВАСИЛИЙ").color(accent).strong());u.label("Скажи «Василий», затем попроси разделить добычу.");if u.button(if self.voice.is_some(){"■ Остановить Василия"}else{"🎙 Запустить Василия"}).clicked(){self.toggle_voice();}});},
