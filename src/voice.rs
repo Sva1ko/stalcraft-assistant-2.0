@@ -69,15 +69,17 @@ pub fn speak(text: &str) {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
+        // Encode UTF-16 as Base64 so Russian text is passed safely through PowerShell.
         let bytes: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
         let encoded = base64(&bytes);
         let script = format!(
-            "$t=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{}')); Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $v=$s.GetInstalledVoices() | Where-Object {{ $_.VoiceInfo.Culture.Name -eq 'ru-RU' }} | Select-Object -First 1; if($v){{$s.SelectVoice($v.VoiceInfo.Name)}}; $s.Speak($t)",
+            "$ErrorActionPreference='Stop'; $t=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{}')); Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Volume=100; $s.Rate=0; $voices=@($s.GetInstalledVoices() | Where-Object {{$_.Enabled}}); $ru=$voices | Where-Object {{$_.VoiceInfo.Culture.Name -eq 'ru-RU'}} | Select-Object -First 1; if(-not $ru){{$ru=$voices | Where-Object {{$_.VoiceInfo.Culture.Name -like 'ru-*'}} | Select-Object -First 1}}; if($ru){{$s.SelectVoice($ru.VoiceInfo.Name)}}; $s.Speak($t)",
             encoded
         );
         let _ = Command::new("powershell.exe")
             .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
             .creation_flags(0x08000000)
+            .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn();
