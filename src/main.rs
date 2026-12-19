@@ -77,7 +77,23 @@ impl App {
 
 fn panel(ui:&mut egui::Ui,add:impl FnOnce(&mut egui::Ui)){egui::Frame::group(ui.style()).fill(Color32::from_rgb(39,31,50)).stroke(egui::Stroke::new(1.2,Color32::from_rgb(78,61,100))).corner_radius(14).inner_margin(16.0).show(ui,add);}
 impl eframe::App for App {
- fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();self.poll_auction();self.poll_voice();ctx.request_repaint_after(std::time::Duration::from_millis(250));let bg=Color32::from_rgb(15,13,22);let accent=Color32::from_rgb(66,220,210);let purple=Color32::from_rgb(165,112,255);let mut style=(*ctx.style()).clone();style.visuals.dark_mode=true;style.visuals.window_fill=bg;style.visuals.panel_fill=Color32::from_rgb(23,18,32);style.visuals.extreme_bg_color=Color32::from_rgb(10,14,24);style.visuals.faint_bg_color=Color32::from_rgb(27,35,52);style.visuals.selection.bg_fill=Color32::from_rgb(31,103,116);style.visuals.selection.stroke=egui::Stroke::new(1.0,accent);style.visuals.widgets.inactive.bg_fill=Color32::from_rgb(30,39,56);style.visuals.widgets.inactive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(205,218,235));style.visuals.widgets.hovered.bg_fill=Color32::from_rgb(43,74,96);style.visuals.widgets.hovered.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.visuals.widgets.active.bg_fill=Color32::from_rgb(34,116,124);style.visuals.widgets.active.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.spacing.item_spacing=Vec2::new(10.0,9.0);style.spacing.button_padding=Vec2::new(13.0,8.0);ctx.set_style(style);
+ fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();self.poll_auction();self.poll_voice();ctx.request_repaint_after(std::time::Duration::from_millis(16));let bg=Color32::from_rgb(15,13,22);let accent=Color32::from_rgb(66,220,210);let purple=Color32::from_rgb(165,112,255);let mut style=(*ctx.style()).clone();style.visuals.dark_mode=true;style.visuals.window_fill=bg;style.visuals.panel_fill=Color32::from_rgb(23,18,32);style.visuals.extreme_bg_color=Color32::from_rgb(10,14,24);style.visuals.faint_bg_color=Color32::from_rgb(27,35,52);style.visuals.selection.bg_fill=Color32::from_rgb(31,103,116);style.visuals.selection.stroke=egui::Stroke::new(1.0,accent);style.visuals.widgets.inactive.bg_fill=Color32::from_rgb(30,39,56);style.visuals.widgets.inactive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(205,218,235));style.visuals.widgets.hovered.bg_fill=Color32::from_rgb(43,74,96);style.visuals.widgets.hovered.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.visuals.widgets.active.bg_fill=Color32::from_rgb(34,116,124);style.visuals.widgets.active.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.spacing.item_spacing=Vec2::new(10.0,9.0);style.spacing.button_padding=Vec2::new(13.0,8.0);ctx.set_style(style);
+ // Animated atmospheric background: drifting neon motes and soft orbital arcs.
+ let t=ctx.input(|i|i.time) as f32;
+ egui::CentralPanel::default().frame(egui::Frame::NONE.fill(Color32::from_rgb(15,13,22))).show(ctx,|ui|{
+  let r=ui.max_rect();let p=ui.painter();
+  for i in 0..34{
+   let seed=i as f32;
+   let x=(seed*83.7+t*(5.0+(seed%4.0)*2.0)).rem_euclid(r.width()+80.0)-40.0+r.left();
+   let y=(seed*47.3+(t*(8.0+(seed%3.0)*3.0))).rem_euclid(r.height()+60.0)-30.0+r.top();
+   let pulse=(0.35+0.65*((t*1.4+seed).sin()*0.5+0.5)).clamp(0.0,1.0);
+   let color=if i%3==0{Color32::from_rgba_unmultiplied(165,112,255,(pulse*80.0) as u8)}else{Color32::from_rgba_unmultiplied(66,220,210,(pulse*65.0) as u8)};
+   p.circle_filled(egui::pos2(x,y),1.2+(i%3) as f32*0.55,color);
+  }
+  let glow=(t*0.35).sin()*0.5+0.5;
+  p.circle_stroke(egui::pos2(r.right()-45.0,r.top()+90.0),95.0+glow*12.0,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(165,112,255,22)));
+  p.circle_stroke(egui::pos2(r.left()+45.0,r.bottom()-70.0),125.0+glow*15.0,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(66,220,210,18)));
+ });
  egui::SidePanel::left("nav").exact_width(88.0).resizable(false).frame(egui::Frame::side_top_panel(&ctx.style()).fill(Color32::from_rgb(13,15,25)).inner_margin(egui::Margin::same(8))).show(ctx,|ui|{
   ui.add_space(10.0);
   ui.vertical_centered(|ui|{
@@ -85,22 +101,35 @@ impl eframe::App for App {
    ui.label(RichText::new("STAL").size(10.0).strong().color(Color32::from_rgb(210,220,238)));
   });
   ui.add_space(28.0);
-  for (p,ico,label) in [(Page::Home,"⌂","Главная"),(Page::Items,"▦","Предметы"),(Page::Map,"⌖","Карта"),(Page::Auction,"₽","Аукцион"),(Page::Calculator,"◈","Расчёт"),(Page::Vasily,"🎙","Василий"),(Page::Settings,"⚙","Настройки")] {
+  for (p,ico,label,base) in [
+   (Page::Home,"⌂","Обзор",Color32::from_rgb(66,220,210)),
+   (Page::Items,"▦","Предметы",Color32::from_rgb(112,190,255)),
+   (Page::Map,"⌖","Карта",Color32::from_rgb(104,224,166)),
+   (Page::Auction,"₽","Аукцион",Color32::from_rgb(255,190,92)),
+   (Page::Calculator,"◈","Расчёт",Color32::from_rgb(255,126,180)),
+   (Page::Vasily,"🎙","Василий",Color32::from_rgb(190,139,255)),
+   (Page::Settings,"⚙","Настройки",Color32::from_rgb(176,190,210))
+  ] {
    let active=self.page==p;
-   let tint=if active{accent}else{Color32::from_rgb(137,146,168)};
+   let id=egui::Id::new(("nav-hover",label));
+   let hover=ui.ctx().animate_value_with_time(id,if active{1.0}else{0.0},0.18);
+   let tint=if active{base}else{Color32::from_rgb(137,146,168)};
    ui.vertical_centered(|ui|{
-    let frame=egui::Frame::none().fill(if active{Color32::from_rgb(43,30,69)}else{Color32::TRANSPARENT}).corner_radius(12).inner_margin(egui::Margin::symmetric(4,7));
-    let response=frame.show(ui,|ui|{
-     ui.set_width(66.0);
-     ui.vertical_centered(|ui|{
-      let b=ui.add_sized([48.0,42.0],egui::Button::new(RichText::new(ico).size(25.0).color(tint)).fill(Color32::TRANSPARENT).stroke(egui::Stroke::NONE));
-      ui.label(RichText::new(label).size(10.5).color(if active{Color32::WHITE}else{Color32::from_rgb(150,158,177)}));
-      b
-     }).inner
-    }).inner;
+    let (rect,response)=ui.allocate_exact_size(Vec2::new(68.0,64.0),egui::Sense::click());
+    let hovered=response.hovered();
+    let anim=ui.ctx().animate_value_with_time(id.with("hover"),if hovered{1.0}else{0.0},0.16);
+    let scale=1.0+anim*0.16+hover*0.04;
+    let fill=if active{Color32::from_rgba_unmultiplied(base.r(),base.g(),base.b(),42)}else if hovered{Color32::from_rgba_unmultiplied(base.r(),base.g(),base.b(),24)}else{Color32::TRANSPARENT};
+    ui.painter().rect_filled(rect,egui::CornerRadius::same(12),fill);
+    if active||hovered{
+     ui.painter().rect_stroke(rect,egui::CornerRadius::same(12),egui::Stroke::new(1.0+anim,Color32::from_rgba_unmultiplied(base.r(),base.g(),base.b(),(100.0+anim*120.0) as u8)),egui::StrokeKind::Inside);
+    }
+    let center=rect.center_top()+Vec2::new(0.0,23.0-anim*2.0);
+    ui.painter().text(center,egui::Align2::CENTER_CENTER,ico,egui::FontId::proportional(25.0*scale),if hovered||active{base}else{tint});
+    ui.painter().text(egui::pos2(rect.center().x,rect.bottom()-10.0),egui::Align2::CENTER_CENTER,label,egui::FontId::proportional(10.5),if active{Color32::WHITE}else if hovered{base}else{Color32::from_rgb(150,158,177)});
     if response.clicked(){self.page=p;}
    });
-   ui.add_space(8.0);
+   ui.add_space(5.0);
   }
   ui.with_layout(egui::Layout::bottom_up(egui::Align::Center),|ui|{
    ui.label(RichText::new("RU").size(10.0).strong().color(purple));
