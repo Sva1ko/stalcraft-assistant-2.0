@@ -1,0 +1,161 @@
+use std::{
+    io::{BufRead, BufReader},
+    process::{Child, Command, Stdio},
+    sync::mpsc::{self, Receiver},
+    thread,
+};
+
+pub struct Listener {
+    pub child: Child,
+    pub rx: Receiver<String>,
+}
+
+pub fn start_listener() -> Result<Listener, String> {
+    #[cfg(windows)]
+    {
+        let script = r#"
+$ErrorActionPreference = 'Stop'
+try {
+    Add-Type -AssemblyName System.Speech
+    $culture = [Globalization.CultureInfo]::GetCultureInfo('ru-RU')
+    $engine = New-Object System.Speech.Recognition.SpeechRecognitionEngine($culture)
+    $engine.SetInputToDefaultAudioDevice()
+    $grammar = New-Object System.Speech.Recognition.DictationGrammar
+    $engine.LoadGrammar($grammar)
+    $engine.add_SpeechRecognized({
+        param($sender, $eventArgs)
+        if ($eventArgs.Result.Confidence -ge 0.42) {
+            [Console]::WriteLine('VOICE:' + $eventArgs.Result.Text)
+            [Console]::Out.Flush()
+        }
+    })
+    [Console]::WriteLine('READY')
+    [Console]::Out.Flush()
+    $engine.RecognizeAsync([System.Speech.Recognition.RecognizeMode]::Multiple)
+    while ($true) { Start-Sleep -Milliseconds 250 }
+} catch {
+    [Console]::WriteLine('ERROR:' + $_.Exception.Message)
+    [Console]::Out.Flush()
+    exit 1
+}
+"#;
+        let mut child = Command::new("powershell.exe")
+            .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("Не удалось запустить голосовой модуль Windows: {e}"))?;
+        let stdout = child.stdout.take().ok_or("Не удалось подключить вывод распознавания речи")?;
+        let (tx, rx) = mpsc::channel();
+        thread::spawn(move || {
+            for line in BufReader::new(stdout).lines() {
+                match line {
+                    Ok(line) => { if tx.send(line).is_err() { break; } }
+                    Err(_) => break,
+                }
+            }
+        });
+        Ok(Listener { child, rx })
+    }
+    #[cfg(not(windows))]
+    {
+        Err("Голосовой помощник Василий сейчас поддерживается только в Windows.".into())
+    }
+}
+
+pub fn speak(text: &str) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let bytes: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        let encoded = base64(&bytes);
+        let script = format!(
+            "$t=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{}')); Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $v=$s.GetInstalledVoices() | Where-Object {{ $_.VoiceInfo.Culture.Name -eq 'ru-RU' }} | Select-Object -First 1; if($v){{$s.SelectVoice($v.VoiceInfo.Name)}}; $s.Speak($t)",
+            encoded
+        );
+        let _ = Command::new("powershell.exe")
+            .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
+            .creation_flags(0x08000000)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn();
+    }
+    #[cfg(not(windows))]
+    let _ = text;
+}
+
+#[cfg(windows)]
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let a = chunk[0] as u32;
+        let b = *chunk.get(1).unwrap_or(&0) as u32;
+        let c = *chunk.get(2).unwrap_or(&0) as u32;
+        let n = (a << 16) | (b << 8) | c;
+        out.push(TABLE[((n >> 18) & 63) as usize] as char);
+        out.push(TABLE[((n >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 { TABLE[((n >> 6) & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 2 { TABLE[(n & 63) as usize] as char } else { '=' });
+    }
+    out
+}
+
+pub fn parse_split_command(text: &str) -> Option<(f64, u32)> {
+    let lower = text.to_lowercase();
+    if !["раздели", "подели", "рассчитай", "посчитай", "разделить"].iter().any(|w| lower.contains(w)) {
+        return None;
+    }
+    let (left, right) = lower.split_once(" на ")?;
+    let amount = parse_ru_number(left)?;
+    let members = parse_ru_number(right)?;
+    if !amount.is_finite() || amount <= 0.0 || members < 1.0 || members > 1000.0 {
+        return None;
+    }
+    Some((amount, members.round() as u32))
+}
+
+fn parse_ru_number(part: &str) -> Option<f64> {
+    let mut total = 0.0_f64;
+    let mut current = 0.0_f64;
+    let mut found = false;
+    for raw in part.split_whitespace() {
+        let token = raw.trim_matches(|c: char| !c.is_alphanumeric() && c != ',' && c != '.');
+        if token.is_empty() { continue; }
+        if let Ok(n) = token.replace(',', ".").parse::<f64>() {
+            current += n;
+            found = true;
+            continue;
+        }
+        let value = match token {
+            "ноль" | "нуль" => Some(0.0),
+            "один" | "одна" | "одно" | "одного" | "одну" => Some(1.0),
+            "два" | "две" | "двух" => Some(2.0),
+            "три" | "трех" | "трёх" => Some(3.0),
+            "четыре" | "четырех" | "четырёх" => Some(4.0),
+            "пять" | "пяти" => Some(5.0), "шесть" | "шести" => Some(6.0),
+            "семь" | "семи" => Some(7.0), "восемь" | "восьми" => Some(8.0),
+            "девять" | "девяти" => Some(9.0), "десять" | "десяти" => Some(10.0),
+            "одиннадцать" => Some(11.0), "двенадцать" => Some(12.0),
+            "тринадцать" => Some(13.0), "четырнадцать" => Some(14.0),
+            "пятнадцать" => Some(15.0), "шестнадцать" => Some(16.0),
+            "семнадцать" => Some(17.0), "восемнадцать" => Some(18.0),
+            "девятнадцать" => Some(19.0), "двадцать" => Some(20.0),
+            "тридцать" => Some(30.0), "сорок" => Some(40.0),
+            "пятьдесят" => Some(50.0), "шестьдесят" => Some(60.0),
+            "семьдесят" => Some(70.0), "восемьдесят" => Some(80.0),
+            "девяносто" => Some(90.0), "сто" => Some(100.0),
+            "двести" => Some(200.0), "триста" => Some(300.0),
+            "четыреста" => Some(400.0), "пятьсот" => Some(500.0),
+            "шестьсот" => Some(600.0), "семьсот" => Some(700.0),
+            "восемьсот" => Some(800.0), "девятьсот" => Some(900.0),
+            "тысяча" | "тысячи" | "тысяч" => { total += current.max(1.0) * 1000.0; current = 0.0; found = true; continue; },
+            "миллион" | "миллиона" | "миллионов" => { total += current.max(1.0) * 1_000_000.0; current = 0.0; found = true; continue; },
+            "человек" | "человека" | "человекa" | "участника" | "участников" | "рублей" | "рубля" | "рубль" => None,
+            _ => None,
+        };
+        if let Some(n) = value { current += n; found = true; }
+    }
+    if found { Some(total + current) } else { None }
+}
