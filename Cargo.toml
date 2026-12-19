@@ -1,9 +1,9 @@
 [package]
-name = "stalcraft-assistant-ru"
-version = "2.0.0"
+name = "stalzone-assistant"
+version = "0.1.0"
 edition = "2021"
-description = "STALCRAFT Assistant RU — Reborn"
-authors = ["STALCRAFT Assistant RU"]
+description = "STALZONE Assistant — portable Rust companion"
+authors = ["STALZONE Assistant"]
 
 [dependencies]
 eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
