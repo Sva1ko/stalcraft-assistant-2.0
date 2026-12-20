@@ -150,7 +150,10 @@ fn base64(bytes: &[u8]) -> String {
 }
 
 pub fn parse_split_command(text: &str) -> Option<(f64, u32)> {
-    let lower = text.to_lowercase();
+    let lower = text.to_lowercase()
+        .replace("полтора миллиона", "1500000")
+        .replace("полторы тысячи", "1500")
+        .replace("полтора миллиона рублей", "1500000 рублей");
     if !["раздели", "подели", "рассчитай", "посчитай", "разделить", "поделить"].iter().any(|w| lower.contains(w)) {
         return None;
     }
