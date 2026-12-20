@@ -216,10 +216,12 @@ fn parse_ru_number(part: &str) -> Option<f64> {
             "восемьсот" => Some(800.0), "девятьсот" => Some(900.0),
             "полтора" | "полторы" => Some(1.5),
             "тысяча" | "тысячи" | "тысяч" | "тыс" => {
-                total += current.max(1.0) * 1_000.0; current = 0.0; found = true; i += 1; continue;
+                let multiplier = if current == 0.0 { 1.0 } else { current };
+                total += multiplier * 1_000.0; current = 0.0; found = true; i += 1; continue;
             }
             "миллион" | "миллиона" | "миллионов" | "млн" => {
-                total += current.max(1.0) * 1_000_000.0; current = 0.0; found = true; i += 1; continue;
+                let multiplier = if current == 0.0 { 1.0 } else { current };
+                total += multiplier * 1_000_000.0; current = 0.0; found = true; i += 1; continue;
             }
             _ => None,
         };
