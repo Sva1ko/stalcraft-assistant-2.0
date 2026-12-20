@@ -50,3 +50,24 @@ jobs:
           path: target/x86_64-pc-windows-msvc/release/stalzone-helper.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc installer\stalzone-helper.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          if (!(Test-Path "dist/STALZONE-HELPER-Setup.exe")) { throw "Installer was not produced" }
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: STALZONE-HELPER-Installer
+          path: dist/STALZONE-HELPER-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
