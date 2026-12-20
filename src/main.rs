@@ -155,7 +155,7 @@ impl eframe::App for App {
    ui.label(RichText::new("/").color(Color32::from_rgb(92,100,121)));
    ui.label(RichText::new(match self.page{Page::Home=>"Главная",Page::Items=>"База предметов",Page::Map=>"Карта",Page::Auction=>"Аукцион",Page::Calculator=>"Калькулятор",Page::Stal=>"СТАЛ",Page::Settings=>"Настройки"}).size(13.0).color(accent));
    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
-    ui.label(RichText::new("● RU · ONLINE").size(11.0).strong().color(Color32::from_rgb(51,220,153)));
+    ui.label(RichText::new("● ЛОКАЛЬНО").size(11.0).strong().color(Color32::from_rgb(51,220,153)));
     ui.add_space(12.0);
     ui.label(RichText::new("☢ REBORN").size(11.0).strong().color(purple));
    });
@@ -172,8 +172,8 @@ impl eframe::App for App {
     v.label(RichText::new("Персональный помощник сталкера").size(13.0).color(Color32::from_rgb(157,171,190)));
    });
    u.with_layout(egui::Layout::right_to_left(egui::Align::Min),|v|{
-    v.label(RichText::new("●  RU / ONLINE").size(11.0).strong().color(Color32::from_rgb(53,226,160)));
-    v.label(RichText::new("REBORИ  •  v2.1").size(10.0).color(purple));
+    v.label(RichText::new("●  ЛОКАЛЬНО").size(11.0).strong().color(Color32::from_rgb(53,226,160)));
+    v.label(RichText::new("ANOMALY  •  v2.1").size(10.0).color(purple));
    });
   });
   ui.add_space(12.0);
