@@ -79,7 +79,45 @@ pub fn speak(text: &str) {
         let bytes: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
         let encoded = base64(&bytes);
         let script = format!(
-            "$ErrorActionPreference='Stop'; $t=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{}')); Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Volume=100; $s.Rate=0; $voices=@($s.GetInstalledVoices() | Where-Object {{$_.Enabled}}); $ru=$voices | Where-Object {{$_.VoiceInfo.Culture.Name -eq 'ru-RU'}} | Select-Object -First 1; if(-not $ru){{$ru=$voices | Where-Object {{$_.VoiceInfo.Culture.Name -like 'ru-*'}} | Select-Object -First 1}}; if($ru){{$s.SelectVoice($ru.VoiceInfo.Name)}}; $s.Speak($t)",
+            r#"$ErrorActionPreference='Stop'
+$t=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{}'))
+Add-Type -AssemblyName System.Speech
+Add-Type -AssemblyName System
+$s=New-Object System.Speech.Synthesis.SpeechSynthesizer
+$s.Volume=100
+$s.Rate=-1
+$voices=@($s.GetInstalledVoices() | Where-Object {{$_.Enabled}})
+$ru=$voices | Where-Object {{$_.VoiceInfo.Culture.Name -eq 'ru-RU'}} | Select-Object -First 1
+if(-not $ru){{$ru=$voices | Where-Object {{$_.VoiceInfo.Culture.Name -like 'ru-*'}} | Select-Object -First 1}}
+if($ru){{$s.SelectVoice($ru.VoiceInfo.Name)}}
+$p=[IO.Path]::Combine([IO.Path]::GetTempPath(),[Guid]::NewGuid().ToString()+'.wav')
+try {{
+  $s.SetOutputToWaveFile($p)
+  $s.Speak($t)
+  $s.SetOutputToNull()
+  $s.Dispose()
+  [byte[]]$b=[IO.File]::ReadAllBytes($p)
+  # PCM16 radio filter: narrow band, mild saturation and quiet static.
+  $prev=0.0; $filtered=0.0; $seed=17
+  for($i=44; $i+1 -lt $b.Length; $i+=2) {{
+    $sample=[BitConverter]::ToInt16($b,$i)
+    $hp=[double]$sample-$prev+0.88*$filtered
+    $prev=[double]$sample; $filtered=$hp
+    $v=[Math]::Max(-14500,[Math]::Min(14500,$hp*1.25))
+    $seed=($seed*1103515245+12345) -band 0x7fffffff
+    $noise=(($seed -band 255)-128)*0.10
+    $v=[int][Math]::Round($v+$noise)
+    $v=[Math]::Max(-32768,[Math]::Min(32767,$v))
+    $bb=[BitConverter]::GetBytes([int16]$v)
+    $b[$i]=$bb[0]; $b[$i+1]=$bb[1]
+  }}
+  [IO.File]::WriteAllBytes($p,$b)
+  $player=New-Object System.Media.SoundPlayer($p)
+  $player.PlaySync()
+  $player.Dispose()
+}} finally {{
+  if(Test-Path $p){{Remove-Item $p -Force -ErrorAction SilentlyContinue}}
+}}"#,
             encoded
         );
         let _ = Command::new("powershell.exe")
