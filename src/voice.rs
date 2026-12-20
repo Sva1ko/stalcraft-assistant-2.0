@@ -67,7 +67,7 @@ try {
     }
     #[cfg(not(windows))]
     {
-        Err("Голосовой помощник Василий сейчас поддерживается только в Windows.".into())
+        Err("Голосовой помощник STAL сейчас поддерживается только в Windows.".into())
     }
 }
 
@@ -113,7 +113,7 @@ fn base64(bytes: &[u8]) -> String {
 
 pub fn parse_split_command(text: &str) -> Option<(f64, u32)> {
     let lower = text.to_lowercase();
-    if !["раздели", "подели", "рассчитай", "посчитай", "разделить"].iter().any(|w| lower.contains(w)) {
+    if !["раздели", "подели", "рассчитай", "посчитай", "разделить", "поделить"].iter().any(|w| lower.contains(w)) {
         return None;
     }
     let (left, right) = lower.split_once(" на ")?;
@@ -139,6 +139,7 @@ fn parse_ru_number(part: &str) -> Option<f64> {
         }
         let value = match token {
             "ноль" | "нуль" => Some(0.0),
+            "полтора" | "полторы" => Some(1.5),
             "один" | "одна" | "одно" | "одного" | "одну" => Some(1.0),
             "два" | "две" | "двух" | "двое" => Some(2.0),
             "три" | "трех" | "трёх" | "трое" | "троих" => Some(3.0),
@@ -159,12 +160,31 @@ fn parse_ru_number(part: &str) -> Option<f64> {
             "четыреста" => Some(400.0), "пятьсот" => Some(500.0),
             "шестьсот" => Some(600.0), "семьсот" => Some(700.0),
             "восемьсот" => Some(800.0), "девятьсот" => Some(900.0),
-            "тысяча" | "тысячи" | "тысяч" => { total += current.max(1.0) * 1000.0; current = 0.0; found = true; continue; },
-            "миллион" | "миллиона" | "миллионов" => { total += current.max(1.0) * 1_000_000.0; current = 0.0; found = true; continue; },
+            "тысяча" | "тысячи" | "тысяч" | "тыс" => { total += current.max(1.0) * 1000.0; current = 0.0; found = true; continue; },
+            "миллион" | "миллиона" | "миллионов" | "млн" => { total += current.max(1.0) * 1_000_000.0; current = 0.0; found = true; continue; },
             "человек" | "человека" | "человекa" | "участника" | "участников" | "рублей" | "рубля" | "рубль" => None,
             _ => None,
         };
         if let Some(n) = value { current += n; found = true; }
     }
     if found { Some(total + current) } else { None }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::parse_split_command;
+
+    #[test]
+    fn parses_russian_split_command() {
+        assert_eq!(parse_split_command("раздели миллион рублей на троих"), Some((1_000_000.0, 3)));
+        assert_eq!(parse_split_command("подели 1 500 000 на 3"), Some((1_500_000.0, 3)));
+        assert_eq!(parse_split_command("разделить полтора миллиона на четверых"), Some((1_500_000.0, 4)));
+        assert_eq!(parse_split_command("посчитай 2 млн на двух"), Some((2_000_000.0, 2)));
+    }
+
+    #[test]
+    fn ignores_non_split_commands() {
+        assert_eq!(parse_split_command("открой карту"), None);
+    }
 }
