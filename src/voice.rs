@@ -179,10 +179,13 @@ fn parse_ru_number(part: &str) -> Option<f64> {
         let token = &tokens[i];
         if token.chars().all(|c| c.is_ascii_digit()) {
             let mut digits = token.clone();
-            while i + 1 < tokens.len()
+            // The first group may contain 1–3 digits; every following group
+            // must contain exactly three digits (e.g. "1 500 000").
+            let first_group_len = digits.len();
+            while first_group_len <= 3
+                && i + 1 < tokens.len()
                 && tokens[i + 1].len() == 3
                 && tokens[i + 1].chars().all(|c| c.is_ascii_digit())
-                && digits.len() <= 3
             {
                 i += 1;
                 digits.push_str(&tokens[i]);
@@ -242,6 +245,8 @@ mod tests {
     fn parses_russian_split_command() {
         assert_eq!(parse_split_command("раздели миллион рублей на троих"), Some((1_000_000.0, 3)));
         assert_eq!(parse_split_command("подели 1 500 000 на 3"), Some((1_500_000.0, 3)));
+        assert_eq!(parse_split_command("подели 12 500 000 на 5"), Some((12_500_000.0, 5)));
+        assert_eq!(parse_split_command("подели 999 000 на троих"), Some((999_000.0, 3)));
         assert_eq!(parse_split_command("разделить полтора миллиона на четверых"), Some((1_500_000.0, 4)));
         assert_eq!(parse_split_command("посчитай 2 млн на двух"), Some((2_000_000.0, 2)));
     }
