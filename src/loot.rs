@@ -18,14 +18,35 @@ pub fn split_cents(total_cents: i64, members: u32) -> Result<Vec<i64>, String> {
 
 /// Parse a ruble amount and split it without losing kopecks.
 pub fn split_rubles(input: &str, members: u32) -> Result<Vec<i64>, String> {
-    let normalized = input.trim().replace(' ', "").replace('\u{00a0}', "").replace(',', ".");
-    let amount = normalized
-        .parse::<f64>()
-        .map_err(|_| "Введи корректную сумму, например 125000 или 1250,50.".to_string())?;
-    if !amount.is_finite() || amount < 0.0 || amount > 9_000_000_000_000.0 {
-        return Err("Сумма должна быть положительной и не слишком большой.".into());
+    let normalized = input.trim()
+        .replace(' ', "")
+        .replace('\u{00a0}', "")
+        .replace(',', ".");
+    if normalized.is_empty() || normalized.starts_with('-') {
+        return Err("Сумма должна быть неотрицательным числом.".into());
     }
-    let cents = (amount * 100.0).round() as i64;
+    let mut parts = normalized.split('.');
+    let whole_text = parts.next().unwrap_or_default();
+    let fraction_text = parts.next();
+    if parts.next().is_some()
+        || whole_text.is_empty()
+        || !whole_text.chars().all(|c| c.is_ascii_digit())
+    {
+        return Err("Введи сумму в формате 125000 или 1250,50.".into());
+    }
+    let whole = whole_text.parse::<i64>()
+        .map_err(|_| "Сумма слишком большая.".to_string())?;
+    let fraction = match fraction_text {
+        None => 0,
+        Some(s) if !s.is_empty() && s.len() <= 2 && s.chars().all(|c| c.is_ascii_digit()) => {
+            let value = s.parse::<i64>().map_err(|_| "Некорректные копейки.".to_string())?;
+            if s.len() == 1 { value * 10 } else { value }
+        }
+        _ => return Err("Укажи не более двух знаков после запятой.".into()),
+    };
+    let cents = whole.checked_mul(100)
+        .and_then(|v| v.checked_add(fraction))
+        .ok_or_else(|| "Сумма слишком большая.".to_string())?;
     split_cents(cents, members)
 }
 
