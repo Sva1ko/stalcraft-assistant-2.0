@@ -107,25 +107,32 @@ impl eframe::App for App {
   p.circle_stroke(egui::pos2(r.right()-45.0,r.top()+90.0),95.0+glow*12.0,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(255,86,105,22)));
   p.circle_stroke(egui::pos2(r.left()+45.0,r.bottom()-70.0),125.0+glow*15.0,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(255,48,65,18)));
  });
- egui::TopBottomPanel::top("topbar").frame(egui::Frame::NONE.fill(Color32::from_rgb(8,9,12)).inner_margin(egui::Margin::symmetric(22,13))).show(ctx,|ui|{
+ egui::TopBottomPanel::top("topbar").frame(egui::Frame::NONE.fill(Color32::from_rgb(15,16,19)).inner_margin(egui::Margin::symmetric(20,10))).show(ctx,|ui|{
   ui.horizontal(|ui|{
-   ui.label(RichText::new("☢").size(25.0).strong().color(accent));
    ui.vertical(|ui|{
-    ui.label(RichText::new("STALZONE").size(15.0).strong().color(Color32::from_rgb(246,239,239)));
-    ui.label(RichText::new("FIELD COMPANION").size(8.0).strong().color(Color32::from_rgb(126,119,125)));
+    ui.label(RichText::new("STALZONE HELPER").size(15.0).strong().color(Color32::from_rgb(242,240,238)));
+    ui.label(RichText::new("ПОМОЩНИК СТАЛКЕРА").size(8.5).color(Color32::from_rgb(143,141,139)));
    });
-   ui.add_space(28.0);
-   for (page,label) in [(Page::Home,"ОБЗОР"),(Page::Items,"АРХИВ"),(Page::Map,"КАРТА"),(Page::Auction,"РЫНОК"),(Page::Calculator,"ДОБЫЧА"),(Page::Stal,"STAL AI")] {
+   ui.add_space(24.0);
+   ui.separator();
+   ui.add_space(10.0);
+   for (page,label) in [(Page::Home,"Главная"),(Page::Items,"Предметы"),(Page::Map,"Карта"),(Page::Auction,"Аукцион"),(Page::Calculator,"Калькулятор"),(Page::Stal,"Голосовой помощник")] {
     let active=self.page==page;
-    let button=egui::Button::new(RichText::new(label).size(10.5).strong().color(if active{Color32::WHITE}else{Color32::from_rgb(157,148,151)}))
-      .fill(if active{Color32::from_rgb(91,25,36)}else{Color32::TRANSPARENT})
-      .stroke(if active{egui::Stroke::new(1.0,accent)}else{egui::Stroke::NONE})
-      .corner_radius(egui::CornerRadius::same(7));
-    if ui.add(button).clicked(){self.page=page;}
+    let (rect,response)=ui.allocate_exact_size(Vec2::new(if page==Page::Stal{112.0}else{88.0},54.0),egui::Sense::click());
+    let fill=if active{Color32::from_rgb(53,29,32)}else if response.hovered(){Color32::from_rgb(34,31,32)}else{Color32::TRANSPARENT};
+    ui.painter().rect_filled(rect,egui::CornerRadius::same(7),fill);
+    let center=egui::pos2(rect.center().x,rect.top()+17.0);
+    draw_nav_icon(ui.painter(),center,page,if active{Color32::from_rgb(255,104,108)}else{Color32::from_rgb(184,181,178)},0.78);
+    ui.painter().text(egui::pos2(rect.center().x,rect.top()+40.0),egui::Align2::CENTER_CENTER,label,egui::FontId::proportional(10.0),if active{Color32::WHITE}else{Color32::from_rgb(190,187,183)});
+    if active{ui.painter().line_segment([egui::pos2(rect.left()+12.0,rect.bottom()-2.0),egui::pos2(rect.right()-12.0,rect.bottom()-2.0)],egui::Stroke::new(2.0,Color32::from_rgb(255,76,83)));}
+    if response.clicked(){self.page=page;}
    }
    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
-    if ui.button(RichText::new("⚙").size(17.0).color(Color32::from_rgb(183,171,176))).clicked(){self.page=Page::Settings;}
-    ui.label(RichText::new("● SYSTEM ONLINE").size(9.0).strong().color(Color32::from_rgb(65,210,151)));
+    let (rect,response)=ui.allocate_exact_size(Vec2::new(44.0,44.0),egui::Sense::click());
+    if response.hovered(){ui.painter().rect_filled(rect,egui::CornerRadius::same(8),Color32::from_rgb(34,31,32));}
+    draw_nav_icon(ui.painter(),rect.center(),Page::Settings,Color32::from_rgb(184,181,178),0.78);
+    if response.clicked(){self.page=Page::Settings;}
+    ui.label(RichText::new("●").color(Color32::from_rgb(67,205,143)));
    });
   });
  });
