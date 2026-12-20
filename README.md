@@ -38,3 +38,10 @@ GitHub Actions сначала запускает Rust unit-тесты, зате�
 - Не выдавать неподтверждённые места фарма за проверенные.
 - Секреты API не хранить в исходном коде.
 - По возможности выполнять калькулятор, базу и справочные функции офлайн.
+
+
+## Windows installer
+
+The Windows CI workflow now builds both the portable executable and a Russian-language setup installer.
+After a successful run, download the `STALZONE-HELPER-Installer` artifact from GitHub Actions and run `STALZONE-HELPER-Setup.exe`.
+The installer creates a Start Menu shortcut and offers an optional desktop shortcut.
