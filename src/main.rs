@@ -311,6 +311,7 @@ if !self.selected_item.is_empty(){
    u.label(RichText::new("Подробные характеристики появятся после подключения детальных JSON-записей официального каталога.").small().color(Color32::from_rgb(255,190,92)));
   });
  }
+}
 },
  Page::Map=>{ui.heading(RichText::new("КАРТА ЗОНЫ").color(Color32::from_rgb(235,228,255)).size(24.0));ui.label("Карта STALZONE будет открываться прямо здесь — без перехода в браузер.");ui.add_space(10.0);panel(ui,|u|{u.label(RichText::new("ВНУТРЕННЯЯ КАРТА").color(accent).strong());u.label("Подключение подтверждённых игровых карт находится в разработке. Здесь появятся слои Южной и Северной зон, поиск локаций и маркеры.");});ui.add_space(12.0);panel(ui,|u|{u.label(RichText::new("ДОБАВИТЬ ОТМЕТКУ").color(accent).strong());u.horizontal(|u|{u.add_sized([200.0,28.0],egui::TextEdit::singleline(&mut self.marker_name).hint_text("Название"));u.add_sized([300.0,28.0],egui::TextEdit::singleline(&mut self.marker_info).hint_text("Описание / что искать"));if u.button("＋ Сохранить").clicked(){self.add_marker();}});});ui.add_space(10.0);ui.label(RichText::new("МОИ ОТМЕТКИ").color(accent).strong());let mut del=None;egui::ScrollArea::vertical().show(ui,|u|{for m in &self.markers{u.horizontal(|u|{u.label(RichText::new(&m.name).strong());u.label(&m.info);if u.small_button("Удалить").clicked(){del=Some(m.id);}});u.separator();}});if let Some(id)=del{let _=self.conn.execute("DELETE FROM markers WHERE id=?1",[id]);self.markers=load_markers(&self.conn);}},
 
