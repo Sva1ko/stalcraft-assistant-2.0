@@ -126,25 +126,41 @@ pub fn parse_split_command(text: &str) -> Option<(f64, u32)> {
 }
 
 fn parse_ru_number(part: &str) -> Option<f64> {
+    let tokens: Vec<String> = part.split_whitespace()
+        .map(|raw| raw.trim_matches(|c: char| !c.is_alphanumeric() && c != ',' && c != '.').to_lowercase())
+        .filter(|s| !s.is_empty())
+        .collect();
     let mut total = 0.0_f64;
     let mut current = 0.0_f64;
     let mut found = false;
-    for raw in part.split_whitespace() {
-        let token = raw.trim_matches(|c: char| !c.is_alphanumeric() && c != ',' && c != '.');
-        if token.is_empty() { continue; }
-        if let Ok(n) = token.replace(',', ".").parse::<f64>() {
-            current += n;
-            found = true;
+    let mut i = 0;
+    while i < tokens.len() {
+        let token = &tokens[i];
+        if token.chars().all(|c| c.is_ascii_digit()) {
+            let mut digits = token.clone();
+            while i + 1 < tokens.len()
+                && tokens[i + 1].len() == 3
+                && tokens[i + 1].chars().all(|c| c.is_ascii_digit())
+                && digits.len() <= 3
+            {
+                i += 1;
+                digits.push_str(&tokens[i]);
+            }
+            if let Ok(n) = digits.parse::<f64>() { current += n; found = true; }
+            i += 1;
             continue;
         }
-        let value = match token {
+        if let Ok(n) = token.replace(',', ".").parse::<f64>() {
+            current += n; found = true; i += 1; continue;
+        }
+        let value = match token.as_str() {
             "ноль" | "нуль" => Some(0.0),
-            "полтора" | "полторы" => Some(1.5),
             "один" | "одна" | "одно" | "одного" | "одну" => Some(1.0),
             "два" | "две" | "двух" | "двое" => Some(2.0),
             "три" | "трех" | "трёх" | "трое" | "троих" => Some(3.0),
             "четыре" | "четырех" | "четырёх" | "четверо" | "четверых" => Some(4.0),
-            "пять" | "пяти" | "пятеро" | "пятерых" => Some(5.0), "шесть" | "шести" | "шестеро" | "шестерых" => Some(6.0),
+            "пять" | "пяти" | "пятеро" | "пятерых" => Some(5.0),
+            "шесть" | "шести" | "шестеро" | "шестерых" => Some(6.0),
             "семь" | "семи" => Some(7.0), "восемь" | "восьми" => Some(8.0),
             "девять" | "девяти" => Some(9.0), "десять" | "десяти" => Some(10.0),
             "одиннадцать" => Some(11.0), "двенадцать" => Some(12.0),
@@ -160,16 +176,20 @@ fn parse_ru_number(part: &str) -> Option<f64> {
             "четыреста" => Some(400.0), "пятьсот" => Some(500.0),
             "шестьсот" => Some(600.0), "семьсот" => Some(700.0),
             "восемьсот" => Some(800.0), "девятьсот" => Some(900.0),
-            "тысяча" | "тысячи" | "тысяч" | "тыс" => { total += current.max(1.0) * 1000.0; current = 0.0; found = true; continue; },
-            "миллион" | "миллиона" | "миллионов" | "млн" => { total += current.max(1.0) * 1_000_000.0; current = 0.0; found = true; continue; },
-            "человек" | "человека" | "человекa" | "участника" | "участников" | "рублей" | "рубля" | "рубль" => None,
+            "полтора" | "полторы" => Some(1.5),
+            "тысяча" | "тысячи" | "тысяч" | "тыс" => {
+                total += current.max(1.0) * 1_000.0; current = 0.0; found = true; i += 1; continue;
+            }
+            "миллион" | "миллиона" | "миллионов" | "млн" => {
+                total += current.max(1.0) * 1_000_000.0; current = 0.0; found = true; i += 1; continue;
+            }
             _ => None,
         };
         if let Some(n) = value { current += n; found = true; }
+        i += 1;
     }
     if found { Some(total + current) } else { None }
 }
-
 
 #[cfg(test)]
 mod tests {
