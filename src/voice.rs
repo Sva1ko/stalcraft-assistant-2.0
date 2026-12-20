@@ -167,6 +167,28 @@ pub fn parse_split_command(text: &str) -> Option<(f64, u32)> {
 }
 
 fn parse_ru_number(part: &str) -> Option<f64> {
+    // Spoken kopecks are often recognized as a separate phrase:
+    // "пять рублей пятьдесят копеек". Parse them as an exact decimal amount.
+    let normalized = part.to_lowercase();
+    let raw_tokens: Vec<&str> = normalized.split_whitespace().collect();
+    if let Some(kopeck_index) = raw_tokens.iter().position(|t| t.starts_with("копе")) {
+        let ruble_index = raw_tokens[..kopeck_index].iter().rposition(|t| t.starts_with("рубл"));
+        let (ruble_words, kopeck_words) = if let Some(index) = ruble_index {
+            (&raw_tokens[..index], &raw_tokens[index + 1..kopeck_index])
+        } else {
+            (&raw_tokens[..0], &raw_tokens[..kopeck_index])
+        };
+        let rubles = if ruble_words.is_empty() {
+            0.0
+        } else {
+            parse_ru_number(&ruble_words.join(" "))?
+        };
+        let kopecks = parse_ru_number(&kopeck_words.join(" "))?;
+        if !(0.0..100.0).contains(&kopecks) || kopecks.fract() != 0.0 {
+            return None;
+        }
+        return Some(rubles + kopecks / 100.0);
+    }
     let tokens: Vec<String> = part.split_whitespace()
         .map(|raw| raw.trim_matches(|c: char| !c.is_alphanumeric() && c != ',' && c != '.').to_lowercase())
         .filter(|s| !s.is_empty())
@@ -249,6 +271,8 @@ mod tests {
         assert_eq!(parse_split_command("подели 999 000 на троих"), Some((999_000.0, 3)));
         assert_eq!(parse_split_command("разделить полтора миллиона на четверых"), Some((1_500_000.0, 4)));
         assert_eq!(parse_split_command("посчитай 2 млн на двух"), Some((2_000_000.0, 2)));
+        assert_eq!(parse_split_command("раздели пять рублей пятьдесят копеек на двоих"), Some((5.5, 2)));
+        assert_eq!(parse_split_command("подели 1 000 рублей 05 копеек на одного"), Some((1000.05, 1)));
     }
 
     #[test]
