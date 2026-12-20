@@ -88,12 +88,12 @@ fn draw_nav_icon(p:&egui::Painter,c:egui::Pos2,page:Page,color:Color32,scale:f32
   Page::Settings=>{p.circle_stroke(c,8.0*scale,st);p.circle_filled(c,3.0*scale,color);for i in 0..8{let a=i as f32*std::f32::consts::TAU/8.0;let v=Vec2::new(a.cos(),a.sin());ln(c+v*10.0*scale,c+v*14.0*scale);}}
  }
 }
-fn panel(ui:&mut egui::Ui,add:impl FnOnce(&mut egui::Ui)){egui::Frame::group(ui.style()).fill(Color32::from_rgb(35,19,24)).stroke(egui::Stroke::new(1.0,Color32::from_rgb(105,38,48))).corner_radius(16).inner_margin(18.0).show(ui,|u|{u.spacing_mut().item_spacing=Vec2::new(10.0,9.0);add(u)});}
+fn panel(ui:&mut egui::Ui,add:impl FnOnce(&mut egui::Ui)){egui::Frame::group(ui.style()).fill(Color32::from_rgb(19,13,17)).stroke(egui::Stroke::new(1.0,Color32::from_rgb(91,35,42))).corner_radius(16).inner_margin(18.0).show(ui,|u|{u.spacing_mut().item_spacing=Vec2::new(10.0,9.0);add(u)});}
 impl eframe::App for App {
- fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();self.poll_auction();self.poll_voice();ctx.request_repaint_after(std::time::Duration::from_millis(16));let bg=Color32::from_rgb(13,10,13);let accent=Color32::from_rgb(255,48,65);let purple=Color32::from_rgb(255,86,105);let mut style=(*ctx.style()).clone();style.visuals.dark_mode=true;style.visuals.window_fill=bg;style.visuals.panel_fill=Color32::from_rgb(18,13,17);style.visuals.window_stroke=egui::Stroke::new(1.0,Color32::from_rgb(67,51,86));style.visuals.widgets.noninteractive.bg_fill=Color32::from_rgb(25,21,36);style.visuals.widgets.noninteractive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(218,218,235));style.visuals.extreme_bg_color=Color32::from_rgb(10,14,24);style.visuals.faint_bg_color=Color32::from_rgb(27,35,52);style.visuals.selection.bg_fill=Color32::from_rgb(31,103,116);style.visuals.selection.stroke=egui::Stroke::new(1.0,accent);style.visuals.widgets.inactive.bg_fill=Color32::from_rgb(30,39,56);style.visuals.widgets.inactive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(205,218,235));style.visuals.widgets.hovered.bg_fill=Color32::from_rgb(43,74,96);style.visuals.widgets.hovered.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.visuals.widgets.active.bg_fill=Color32::from_rgb(34,116,124);style.visuals.widgets.active.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.spacing.item_spacing=Vec2::new(12.0,11.0);style.spacing.button_padding=Vec2::new(15.0,10.0);style.spacing.interact_size=Vec2::new(40.0,34.0);style.visuals.widgets.hovered.bg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(117,91,157));style.visuals.widgets.active.bg_stroke=egui::Stroke::new(1.0,accent);ctx.set_style(style);
+ fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();self.poll_auction();self.poll_voice();ctx.request_repaint_after(std::time::Duration::from_millis(16));let bg=Color32::from_rgb(8,9,13);let accent=Color32::from_rgb(255,52,63);let purple=Color32::from_rgb(181,184,200);let mut style=(*ctx.style()).clone();style.visuals.dark_mode=true;style.visuals.window_fill=bg;style.visuals.panel_fill=Color32::from_rgb(11,12,16);style.visuals.window_stroke=egui::Stroke::new(1.0,Color32::from_rgb(67,51,86));style.visuals.widgets.noninteractive.bg_fill=Color32::from_rgb(25,21,36);style.visuals.widgets.noninteractive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(218,218,235));style.visuals.extreme_bg_color=Color32::from_rgb(10,14,24);style.visuals.faint_bg_color=Color32::from_rgb(27,35,52);style.visuals.selection.bg_fill=Color32::from_rgb(31,103,116);style.visuals.selection.stroke=egui::Stroke::new(1.0,accent);style.visuals.widgets.inactive.bg_fill=Color32::from_rgb(30,39,56);style.visuals.widgets.inactive.fg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(205,218,235));style.visuals.widgets.hovered.bg_fill=Color32::from_rgb(43,74,96);style.visuals.widgets.hovered.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.visuals.widgets.active.bg_fill=Color32::from_rgb(34,116,124);style.visuals.widgets.active.fg_stroke=egui::Stroke::new(1.0,Color32::WHITE);style.spacing.item_spacing=Vec2::new(12.0,11.0);style.spacing.button_padding=Vec2::new(15.0,10.0);style.spacing.interact_size=Vec2::new(40.0,34.0);style.visuals.widgets.hovered.bg_stroke=egui::Stroke::new(1.0,Color32::from_rgb(117,91,157));style.visuals.widgets.active.bg_stroke=egui::Stroke::new(1.0,accent);ctx.set_style(style);
  // Animated atmospheric background: drifting neon motes and soft orbital arcs.
  let t=ctx.input(|i|i.time) as f32;
- egui::CentralPanel::default().frame(egui::Frame::NONE.fill(Color32::from_rgb(13,10,13))).show(ctx,|ui|{
+ egui::CentralPanel::default().frame(egui::Frame::NONE.fill(Color32::from_rgb(8,9,13))).show(ctx,|ui|{
   let r=ui.max_rect();let p=ui.painter();
   for i in 0..34{
    let seed=i as f32;
@@ -107,7 +107,7 @@ impl eframe::App for App {
   p.circle_stroke(egui::pos2(r.right()-45.0,r.top()+90.0),95.0+glow*12.0,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(255,86,105,22)));
   p.circle_stroke(egui::pos2(r.left()+45.0,r.bottom()-70.0),125.0+glow*15.0,egui::Stroke::new(1.0,Color32::from_rgba_unmultiplied(255,48,65,18)));
  });
- egui::SidePanel::left("nav").exact_width(88.0).resizable(false).frame(egui::Frame::side_top_panel(&ctx.style()).fill(Color32::from_rgb(15,11,14)).inner_margin(egui::Margin::same(8))).show(ctx,|ui|{
+ egui::SidePanel::left("nav").exact_width(204.0).resizable(false).frame(egui::Frame::side_top_panel(&ctx.style()).fill(Color32::from_rgb(10,10,14)).inner_margin(egui::Margin::same(8))).show(ctx,|ui|{
   ui.add_space(10.0);
   ui.vertical_centered(|ui|{
    ui.label(RichText::new("☢").size(30.0).strong().color(accent));
@@ -116,12 +116,12 @@ impl eframe::App for App {
   ui.add_space(28.0);
   for (p,ico,label,base) in [
    (Page::Home,"⌂","Обзор",Color32::from_rgb(255,48,65)),
-   (Page::Items,"▦","Предметы",Color32::from_rgb(112,190,255)),
-   (Page::Map,"⌖","Карта",Color32::from_rgb(104,224,166)),
-   (Page::Auction,"₽","Аукцион",Color32::from_rgb(255,190,92)),
-   (Page::Calculator,"◈","Расчёт",Color32::from_rgb(255,126,180)),
-   (Page::Stal,"🎙","СТАЛ",Color32::from_rgb(190,139,255)),
-   (Page::Settings,"⚙","Настройки",Color32::from_rgb(176,190,210))
+   (Page::Items,"▦","Предметы",Color32::from_rgb(181,184,200)),
+   (Page::Map,"⌖","Карта",Color32::from_rgb(67,214,160)),
+   (Page::Auction,"₽","Аукцион",Color32::from_rgb(181,184,200)),
+   (Page::Calculator,"◈","Расчёт",Color32::from_rgb(255,82,91)),
+   (Page::Stal,"🎙","СТАЛ",Color32::from_rgb(181,184,200)),
+   (Page::Settings,"⚙","Настройки",Color32::from_rgb(181,184,200))
   ] {
    let active=self.page==p;
    let id=egui::Id::new(("nav-hover",label));
@@ -150,7 +150,7 @@ impl eframe::App for App {
    ui.label(RichText::new("●").size(18.0).color(Color32::from_rgb(44,225,151)));
   });
  });
- egui::TopBottomPanel::top("topbar").frame(egui::Frame::none().fill(Color32::from_rgb(15,17,28)).inner_margin(egui::Margin::symmetric(22,12))).show(ctx,|ui|{
+ egui::TopBottomPanel::top("topbar").frame(egui::Frame::none().fill(Color32::from_rgb(12,11,15)).inner_margin(egui::Margin::symmetric(22,12))).show(ctx,|ui|{
   ui.horizontal(|ui|{
    ui.label(RichText::new("STALZONE HELPER").size(13.0).strong().color(Color32::from_rgb(222,228,244)));
    ui.label(RichText::new("/").color(Color32::from_rgb(92,100,121)));
@@ -158,11 +158,11 @@ impl eframe::App for App {
    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
     ui.label(RichText::new("● ЛОКАЛЬНО").size(11.0).strong().color(Color32::from_rgb(51,220,153)));
     ui.add_space(12.0);
-    ui.label(RichText::new("☢ REBORN").size(11.0).strong().color(purple));
+    ui.label(RichText::new("☢ ANOMALY").size(11.0).strong().color(purple));
    });
   });
  });
- egui::TopBottomPanel::bottom("status").frame(egui::Frame::NONE.fill(Color32::from_rgb(18,15,27)).inner_margin(egui::Margin::symmetric(18,9))).show(ctx,|ui|{ui.horizontal(|ui|{ui.colored_label(Color32::from_rgb(53,226,160),"●");ui.label(RichText::new(&self.status).size(11.5).color(Color32::from_rgb(204,199,218)));ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(RichText::new("✦ STALZONE NEON  ·  RU").size(10.5).strong().color(purple));});});});
+ egui::TopBottomPanel::bottom("status").frame(egui::Frame::NONE.fill(Color32::from_rgb(12,11,15)).inner_margin(egui::Margin::symmetric(18,9))).show(ctx,|ui|{ui.horizontal(|ui|{ui.colored_label(Color32::from_rgb(53,226,160),"●");ui.label(RichText::new(&self.status).size(11.5).color(Color32::from_rgb(204,199,218)));ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(RichText::new("✦ ANOMALY ZONE  ·  RU").size(10.5).strong().color(purple));});});});
  egui::CentralPanel::default().frame(egui::Frame::NONE.inner_margin(egui::Margin::symmetric(26,22))).show(ctx,|ui|{match self.page{
  Page::Home=>{
   ui.horizontal(|u|{
@@ -180,8 +180,8 @@ impl eframe::App for App {
   ui.add_space(12.0);
   let (rect,_)=ui.allocate_exact_size(Vec2::new(ui.available_width(),265.0),egui::Sense::hover());
   let painter=ui.painter_at(rect);
-  painter.rect_filled(rect,egui::CornerRadius::same(20),Color32::from_rgb(25,20,36));
-  painter.rect_stroke(rect,egui::CornerRadius::same(20),egui::Stroke::new(1.0,Color32::from_rgb(78,57,103)),egui::StrokeKind::Inside);
+  painter.rect_filled(rect,egui::CornerRadius::same(20),Color32::from_rgb(20,13,17));
+  painter.rect_stroke(rect,egui::CornerRadius::same(20),egui::Stroke::new(1.0,Color32::from_rgb(112,42,50)),egui::StrokeKind::Inside);
   // Тонкая сетка и неоновые линии создают ощущение терминала Зоны.
   for n in 0..9{
    let x=rect.left()+rect.width()*0.43+n as f32*rect.width()*0.065;
@@ -195,9 +195,9 @@ impl eframe::App for App {
   }
   // Портрет СТАЛ: капюшон, маска и светящиеся глаза — прямо на главном экране.
   let hood=vec![egui::pos2(avatar.x-48.0,avatar.y+47.0),egui::pos2(avatar.x-45.0,avatar.y-19.0),egui::pos2(avatar.x-28.0,avatar.y-49.0),egui::pos2(avatar.x+2.0,avatar.y-60.0),egui::pos2(avatar.x+34.0,avatar.y-43.0),egui::pos2(avatar.x+49.0,avatar.y+7.0),egui::pos2(avatar.x+44.0,avatar.y+48.0)];
-  painter.add(egui::Shape::convex_polygon(hood,Color32::from_rgb(10,12,21),egui::Stroke::new(2.0,Color32::from_rgb(123,79,174))));
+  painter.add(egui::Shape::convex_polygon(hood,Color32::from_rgb(10,12,21),egui::Stroke::new(2.0,Color32::from_rgb(156,54,62))));
   let face=vec![egui::pos2(avatar.x-29.0,avatar.y-20.0),egui::pos2(avatar.x-17.0,avatar.y-39.0),egui::pos2(avatar.x+17.0,avatar.y-37.0),egui::pos2(avatar.x+31.0,avatar.y-14.0),egui::pos2(avatar.x+27.0,avatar.y+27.0),egui::pos2(avatar.x,avatar.y+39.0),egui::pos2(avatar.x-27.0,avatar.y+25.0)];
-  painter.add(egui::Shape::convex_polygon(face,Color32::from_rgb(36,37,52),egui::Stroke::new(1.0,Color32::from_rgb(83,79,108))));
+  painter.add(egui::Shape::convex_polygon(face,Color32::from_rgb(36,37,52),egui::Stroke::new(1.0,Color32::from_rgb(105,58,65))));
   for side in [-1.0,1.0]{
    let eye=egui::pos2(avatar.x+side*14.0,avatar.y-12.0);
    painter.circle_filled(eye,11.0,Color32::from_rgba_unmultiplied(172,73,255,(55.0+65.0*glow) as u8));
@@ -216,9 +216,9 @@ impl eframe::App for App {
   ui.add_space(12.0);
   ui.columns(4,|c|{
    panel(&mut c[0],|u|{u.label(RichText::new("БАЗА").size(10.0).strong().color(accent));u.heading(self.items.len().to_string());u.label(RichText::new("предметов").size(10.0).color(Color32::GRAY));if u.button("Открыть →").clicked(){self.page=Page::Items;}});
-   panel(&mut c[1],|u|{u.label(RichText::new("ОТМЕТКИ").size(10.0).strong().color(Color32::from_rgb(104,224,166)));u.heading(self.markers.len().to_string());u.label(RichText::new("на карте").size(10.0).color(Color32::GRAY));if u.button("К карте →").clicked(){self.page=Page::Map;}});
-   panel(&mut c[2],|u|{u.label(RichText::new("АУКЦИОН").size(10.0).strong().color(Color32::from_rgb(255,190,92)));u.heading(if self.auction_data.is_some(){"ГОТОВ"}else{"RU"});u.label(RichText::new("история цен").size(10.0).color(Color32::GRAY));if u.button("Проверить →").clicked(){self.page=Page::Auction;}});
-   panel(&mut c[3],|u|{u.label(RichText::new("РАСЧЁТ").size(10.0).strong().color(Color32::from_rgb(255,126,180)));u.heading("₽");u.label(RichText::new("делёж добычи").size(10.0).color(Color32::GRAY));if u.button("Посчитать →").clicked(){self.page=Page::Calculator;}});
+   panel(&mut c[1],|u|{u.label(RichText::new("ОТМЕТКИ").size(10.0).strong().color(Color32::from_rgb(67,214,160)));u.heading(self.markers.len().to_string());u.label(RichText::new("на карте").size(10.0).color(Color32::GRAY));if u.button("К карте →").clicked(){self.page=Page::Map;}});
+   panel(&mut c[2],|u|{u.label(RichText::new("АУКЦИОН").size(10.0).strong().color(Color32::from_rgb(181,184,200)));u.heading(if self.auction_data.is_some(){"ГОТОВ"}else{"RU"});u.label(RichText::new("история цен").size(10.0).color(Color32::GRAY));if u.button("Проверить →").clicked(){self.page=Page::Auction;}});
+   panel(&mut c[3],|u|{u.label(RichText::new("РАСЧЁТ").size(10.0).strong().color(Color32::from_rgb(255,82,91)));u.heading("₽");u.label(RichText::new("делёж добычи").size(10.0).color(Color32::GRAY));if u.button("Посчитать →").clicked(){self.page=Page::Calculator;}});
   });
   ui.add_space(12.0);
   ui.columns(2,|c|{
@@ -247,7 +247,7 @@ ui.collapsing(RichText::new("☢ ПАМЯТКА НОВИЧКА · ОТКРОЙ �
   p.separator();
   p.heading(RichText::new("Как пользоваться каталогом").color(Color32::from_rgb(242,236,255)));
   p.label("Ищи по названию или ID. Фильтруй по категории. Если каталог пустой, нажми «Обновить базу» при подключённом интернете. После загрузки записи сохраняются в локальной базе приложения.");
-  p.label(RichText::new("Подсказки общие: конкретные характеристики и доступность предметов зависят от текущего игрового обновления. Проверяй их по актуальным данным игры.").small().color(Color32::from_rgb(255,190,92)));
+  p.label(RichText::new("Подсказки общие: конкретные характеристики и доступность предметов зависят от текущего игрового обновления. Проверяй их по актуальным данным игры.").small().color(Color32::from_rgb(181,184,200)));
  });
 });
 ui.add_space(8.0);
@@ -308,7 +308,7 @@ if !self.selected_item.is_empty(){
    u.label(if item.where_to.is_empty(){"В источнике нет подтверждённой информации о месте получения.".to_string()}else{item.where_to.clone()});
    u.label(RichText::new("ПРИМЕЧАНИЕ").strong().color(accent));
    u.label(&item.note);
-   u.label(RichText::new("Подробные характеристики появятся после подключения детальных JSON-записей официального каталога.").small().color(Color32::from_rgb(255,190,92)));
+   u.label(RichText::new("Подробные характеристики появятся после подключения детальных JSON-записей официального каталога.").small().color(Color32::from_rgb(181,184,200)));
   });
  }
 }
@@ -336,13 +336,13 @@ if !self.selected_item.is_empty(){
     if u.add_sized([u.available_width(),46.0],egui::Button::new(RichText::new(if active{"■  ОТКЛЮЧИТЬ СТАЛ"}else{"ЗАПУСТИТЬ СТАЛ"}).size(14.0).strong()).fill(if active{Color32::from_rgb(112,48,76)}else{Color32::from_rgb(101,58,158)})).clicked(){self.toggle_voice();}
     u.add_space(12.0);u.label(RichText::new("ПОСЛЕДНИЙ ОТВЕТ СИСТЕМЫ").size(10.0).strong().color(Color32::from_rgb(255,86,105)));
     egui::Frame::group(u.style()).fill(Color32::from_rgb(17,19,30)).stroke(egui::Stroke::new(1.0,Color32::from_rgb(65,55,83))).corner_radius(10).inner_margin(10.0).show(u,|v|{v.label(RichText::new(&self.status).size(11.5).color(if self.status.contains("недоступен")||self.status.contains("Не удалось"){Color32::from_rgb(255,151,137)}else{Color32::from_rgb(211,211,228)}));});
-    u.add_space(9.0);u.label(RichText::new("ПРИМЕР КОМАНДЫ").size(10.0).strong().color(Color32::from_rgb(255,190,92)));u.label(RichText::new("«СТАЛ, раздели миллион рублей на троих»").italics());
+    u.add_space(9.0);u.label(RichText::new("ПРИМЕР КОМАНДЫ").size(10.0).strong().color(Color32::from_rgb(181,184,200)));u.label(RichText::new("«СТАЛ, раздели миллион рублей на троих»").italics());
    });
   });
   ui.add_space(12.0);panel(ui,|u|{u.horizontal(|u|{u.label(RichText::new("ЖУРНАЛ ЭФИРА").strong().color(Color32::from_rgb(255,48,65)));u.with_layout(egui::Layout::right_to_left(egui::Align::Center),|u|{if u.small_button("Очистить").clicked(){self.voice_history.clear();}});});if self.voice_history.is_empty(){u.label("Пока тихо в эфире. Запусти STAL и произнеси команду.");}else{egui::ScrollArea::vertical().max_height(150.0).show(u,|u|{for line in self.voice_history.iter().rev(){u.label(RichText::new(line).size(11.5).color(Color32::from_rgb(211,211,228)));}});}});
   ui.add_space(12.0);ui.columns(2,|cols|{
    panel(&mut cols[0],|u|{u.label(RichText::new("ЧТО УМЕЕТ СТАЛ").strong().color(Color32::from_rgb(255,48,65)));u.label("01  Распознаёт голосовую команду");u.label("02  Делит добычу и считает доли");u.label("03  Произносит результат вслух");});
-   panel(&mut cols[1],|u|{u.label(RichText::new("ВАЖНО: РУССКОЕ РАСПОЗНАВАНИЕ").strong().color(Color32::from_rgb(255,190,92)));u.label("Нужен установленный в Windows движок распознавания ru-RU.");u.label("Параметры → Время и язык → Язык и регион → Русский → Языковые компоненты.");u.label("Если компонента распознавания нет, стандартный движок Windows не поддерживает русский на этом ПК. СТАЛ покажет точную причину.");});
+   panel(&mut cols[1],|u|{u.label(RichText::new("ВАЖНО: РУССКОЕ РАСПОЗНАВАНИЕ").strong().color(Color32::from_rgb(181,184,200)));u.label("Нужен установленный в Windows движок распознавания ru-RU.");u.label("Параметры → Время и язык → Язык и регион → Русский → Языковые компоненты.");u.label("Если компонента распознавания нет, стандартный движок Windows не поддерживает русский на этом ПК. СТАЛ покажет точную причину.");});
   });
  },
  Page::Settings=>{ui.heading("Настройки");panel(ui,|u|{u.label(RichText::new("STALZONE HELPER — Reborn").color(accent).strong());u.label("Версия 2.0.0 · Rust · SQLite");u.label(format!("Папка данных: {}",data_dir().display()));u.label("Регион: RU — Россия");u.label("Все пользовательские отметки, цены и загруженный каталог хранятся в локальной SQLite-базе.");});}
