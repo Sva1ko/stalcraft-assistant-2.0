@@ -250,7 +250,43 @@ ui.collapsing(RichText::new("☢ ПАМЯТКА НОВИЧКА · ОТКРОЙ �
   p.label(RichText::new("Подсказки общие: конкретные характеристики и доступность предметов зависят от текущего игрового обновления. Проверяй их по актуальным данным игры.").small().color(Color32::from_rgb(255,190,92)));
  });
 });
-ui.add_space(8.0);let mut picked:Option<String>=None;egui::ScrollArea::vertical().max_height(330.0).show(ui,|u|{egui::Grid::new("items_grid").striped(true).num_columns(4).show(u,|u|{for h in ["ПРЕДМЕТ","КАТЕГОРИЯ","ГДЕ ИСКАТЬ","ID / ЗАМЕТКА"]{u.label(RichText::new(h).color(accent).strong());}u.end_row();for i in &self.items{let q=self.query.to_lowercase();if !q.is_empty()&&!format!("{} {} {}",i.name,i.category,i.id).to_lowercase().contains(&q){continue}if self.category!="Все категории"&&i.category!=self.category{continue}if u.selectable_label(self.selected_item==i.id,&i.name).clicked(){picked=Some(i.id.clone());}u.label(&i.category);u.label(if i.where_to.is_empty(){"—"}else{&i.where_to});u.label(format!("{} · {}",i.id,i.note));u.end_row();}});});if self.items.is_empty(){ui.add_space(20.0);ui.label(RichText::new("Каталог пока пуст. Нажми «Обновить базу».").color(Color32::LIGHT_GRAY));}});
+ui.add_space(8.0);
+let mut picked: Option<String> = None;
+egui::ScrollArea::vertical().max_height(330.0).show(ui, |u| {
+    egui::Grid::new("items_grid")
+        .striped(true)
+        .num_columns(4)
+        .show(u, |u| {
+            for h in ["ПРЕДМЕТ", "КАТЕГОРИЯ", "ГДЕ ИСКАТЬ", "ID / ЗАМЕТКА"] {
+                u.label(RichText::new(h).color(accent).strong());
+            }
+            u.end_row();
+            for item in &self.items {
+                let query = self.query.to_lowercase();
+                if !query.is_empty()
+                    && !format!("{} {} {}", item.name, item.category, item.id)
+                        .to_lowercase()
+                        .contains(&query)
+                {
+                    continue;
+                }
+                if self.category != "Все категории" && item.category != self.category {
+                    continue;
+                }
+                if u.selectable_label(self.selected_item == item.id, &item.name).clicked() {
+                    picked = Some(item.id.clone());
+                }
+                u.label(&item.category);
+                u.label(if item.where_to.is_empty() { "—" } else { &item.where_to });
+                u.label(format!("{} · {}", item.id, item.note));
+                u.end_row();
+            }
+        });
+});
+if self.items.is_empty() {
+    ui.add_space(20.0);
+    ui.label(RichText::new("Каталог пока пуст. Нажми «Обновить базу».").color(Color32::LIGHT_GRAY));
+}
 if let Some(id)=picked{self.selected_item=id;}
 if !self.selected_item.is_empty(){
  if let Some(item)=self.items.iter().find(|x|x.id==self.selected_item).cloned(){
